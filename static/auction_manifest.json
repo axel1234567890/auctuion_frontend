@@ -1,0 +1,43 @@
+{
+  "name": "Salle des Enchères — BanaBot",
+  "short_name": "Enchères",
+  "description": "Enchères en temps réel avec mises à jour WebSocket",
+  "start_url": "/auctions",
+  "scope": "/auctions",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["shopping", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "Enchères actives",
+      "short_name": "Actives",
+      "url": "/auctions#floor"
+    },
+    {
+      "name": "Mes enchères",
+      "short_name": "Mes mises",
+      "url": "/auctions#my-bids"
+    },
+    {
+      "name": "Historique des prix",
+      "short_name": "Prix",
+      "url": "/auctions#price-history"
+    }
+  ]
+}

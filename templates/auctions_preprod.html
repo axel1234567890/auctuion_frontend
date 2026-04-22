@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="house">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salle des Enchères · Paladium · preprod</title>
+    <meta name="theme-color" content="#0f0a07">
+    <meta name="description" content="Salle des Enchères Paladium — vente publique en direct.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Big+Shoulders+Display:wght@700;800;900&family=Mona+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/auctions_preprod.css?v=20260416r1">
+</head>
+<body class="preprod-house">
+
+    <!-- ░░ AMBIENT BACKGROUND ░░ -->
+    <div class="px-bg" aria-hidden="true">
+        <div class="px-bg__grain"></div>
+        <div class="px-bg__wash"></div>
+        <div class="px-bg__vignette"></div>
+    </div>
+
+    <!-- ░░ MASTHEAD ░░ -->
+    <header class="px-mast">
+        <div class="px-mast__brand">
+            <svg class="px-mast__gavel" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="gmastFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f7d38c"/>
+                        <stop offset="45%" stop-color="#e6b865"/>
+                        <stop offset="100%" stop-color="#a8741e"/>
+                    </linearGradient>
+                    <linearGradient id="gmastHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <!-- Strike block (sound block beneath the gavel) -->
+                <g>
+                    <rect x="4" y="39.5" width="40" height="4.5" rx="1.2" fill="url(#gmastFill)"/>
+                    <rect x="5" y="39.5" width="38" height="1.3" rx="0.6" fill="url(#gmastHighlight)"/>
+                </g>
+                <!-- Gavel (rotated for dynamic feel) -->
+                <g transform="rotate(-32 24 22)">
+                    <!-- Handle -->
+                    <rect x="22" y="14" width="4" height="22" rx="1.8" fill="url(#gmastFill)"/>
+                    <!-- Handle grip ring -->
+                    <rect x="20.8" y="29" width="6.4" height="2.2" rx="0.6" fill="#6b3f0a" opacity="0.55"/>
+                    <!-- Mallet head -->
+                    <rect x="10" y="7" width="28" height="11" rx="2" fill="url(#gmastFill)"/>
+                    <!-- Head end bands -->
+                    <rect x="12" y="8" width="1.6" height="9" rx="0.4" fill="#6b3f0a" opacity="0.5"/>
+                    <rect x="34.4" y="8" width="1.6" height="9" rx="0.4" fill="#6b3f0a" opacity="0.5"/>
+                    <!-- Top highlight on mallet -->
+                    <rect x="11" y="7.6" width="26" height="1.4" rx="0.5" fill="url(#gmastHighlight)"/>
+                </g>
+            </svg>
+            <div class="px-mast__brand-txt">
+                <div class="px-mast__title">Salle des Enchères</div>
+                <div class="px-mast__sub">Paladium · <em data-edition>édition —</em></div>
+            </div>
+        </div>
+
+        <div class="px-mast__pulse" role="status">
+            <span class="px-mast__pulse-dot" data-pulse></span>
+            <span class="px-mast__pulse-txt">
+                <b data-pulse-active>—</b> ventes ouvertes
+                <span class="px-sep">·</span>
+                <b data-pulse-bids>—</b> enchères aujourd'hui
+            </span>
+        </div>
+
+        <div class="px-mast__right">
+            <div class="px-mast__clock">
+                <span class="px-mast__clock-lbl">Paris</span>
+                <span class="px-mast__clock-val" data-clock>—:—:—</span>
+            </div>
+            <button class="px-mast__mybids" type="button" data-open-drawer="mybids" title="Mes enchères et favoris">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+                Mes enchères
+            </button>
+            <div class="px-mast__auth-slot" data-auth-slot>
+                <a class="px-mast__auth" href="/login?next=/preprod">
+                    <span>Prendre part</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ░░ NAVIGATION ░░ -->
+    <nav class="px-nav" aria-label="Navigation">
+        <button class="px-nav__burger" type="button" data-nav-toggle aria-expanded="false" aria-controls="px-nav-inner" aria-label="Menu">
+            <span class="px-nav__burger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <div class="px-nav__inner" id="px-nav-inner">
+            <button class="px-nav__btn px-nav__btn--active" type="button" data-view-btn="salle" data-nav-auth="public">
+                <span class="px-nav__num">01</span>
+                <span class="px-nav__lbl">Salle</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="prices" data-nav-auth="public">
+                <span class="px-nav__num">02</span>
+                <span class="px-nav__lbl">Cours des prix</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="pending" data-nav-auth="logged" hidden>
+                <span class="px-nav__num">03</span>
+                <span class="px-nav__lbl">En attente</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="archive" data-nav-auth="manager" hidden>
+                <span class="px-nav__num">04</span>
+                <span class="px-nav__lbl">Archive</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="flash" data-nav-auth="public">
+                <span class="px-nav__num">05</span>
+                <span class="px-nav__lbl">Ventes flash</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="loteries" data-nav-auth="public">
+                <span class="px-nav__num">06</span>
+                <span class="px-nav__lbl">Loteries</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="demandes" data-nav-auth="logged" hidden>
+                <span class="px-nav__num">07</span>
+                <span class="px-nav__lbl">Demandes</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="tickets" data-nav-auth="logged" hidden>
+                <span class="px-nav__num">08</span>
+                <span class="px-nav__lbl">Tickets</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="reglement" data-nav-auth="public">
+                <span class="px-nav__num">09</span>
+                <span class="px-nav__lbl">Règlement</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="profil" data-nav-auth="public">
+                <span class="px-nav__num">10</span>
+                <span class="px-nav__lbl">Profil</span>
+            </button>
+            <button class="px-nav__btn" type="button" data-view-btn="admin" data-nav-auth="manager" hidden>
+                <span class="px-nav__num">11</span>
+                <span class="px-nav__lbl">Admin</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ░░ VIEW: Salle ░░ -->
+    <section class="px-view" data-view="salle">
+
+    <!-- ░░ HERO — VEDETTES ░░ -->
+    <section class="px-hero" data-hero aria-label="Vedettes">
+        <div class="px-hero__head">
+            <div class="px-hero__eyebrow">
+                <span class="px-hero__eyebrow-dot"></span>
+                <span class="px-hero__eyebrow-txt">Vedettes</span>
+                <span class="px-hero__eyebrow-sep"></span>
+                <span class="px-hero__eyebrow-time">adjugé dans <b data-hero-countdown>—</b></span>
+            </div>
+            <div class="px-hero__tabs" data-hero-tabs role="tablist" aria-label="Sélection vedettes"></div>
+        </div>
+
+        <div class="px-hero__grid">
+            <!-- LEFT: item visual plate -->
+            <div class="px-hero__plate">
+                <!-- Item image (shown when auction has an uploaded image) -->
+                <img class="px-hero__plate-img" data-hero-plate-img src="" alt="" loading="lazy" style="display:none">
+                <!-- Fallback illustration (no image) — elegant sparkle -->
+                <div class="px-hero__plate-fallback" data-hero-plate-fallback>
+                    <svg class="px-hero__plate-icon" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="pxSpark" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="currentColor" stop-opacity="0.9"/>
+                                <stop offset="60%" stop-color="currentColor" stop-opacity="0.3"/>
+                                <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- Decorative concentric rings -->
+                        <circle cx="120" cy="120" r="108" stroke="currentColor" stroke-width="1" opacity="0.09"/>
+                        <circle cx="120" cy="120" r="86" stroke="currentColor" stroke-width="0.75" opacity="0.06"/>
+                        <circle cx="120" cy="120" r="62" stroke="currentColor" stroke-width="0.5" opacity="0.04"/>
+                        <!-- Soft glow core -->
+                        <circle cx="120" cy="120" r="62" fill="url(#pxSpark)" opacity="0.35"/>
+                        <!-- Main 4-point sparkle with tapered rays -->
+                        <path d="M120 36
+                                 C 124 100, 128 116, 204 120
+                                 C 128 124, 124 140, 120 204
+                                 C 116 140, 112 124, 36 120
+                                 C 112 116, 116 100, 120 36 Z"
+                              fill="currentColor" opacity="0.82"/>
+                        <!-- Thin diagonal rays -->
+                        <g stroke="currentColor" stroke-width="1" opacity="0.25" stroke-linecap="round">
+                            <line x1="60" y1="60" x2="180" y2="180"/>
+                            <line x1="180" y1="60" x2="60" y2="180"/>
+                        </g>
+                        <!-- Small accent sparkle (top-right) -->
+                        <path d="M188 58
+                                 C 189 72, 190 74, 204 76
+                                 C 190 78, 189 80, 188 94
+                                 C 187 80, 186 78, 172 76
+                                 C 186 74, 187 72, 188 58 Z"
+                              fill="currentColor" opacity="0.5"/>
+                        <!-- Small accent sparkle (bottom-left) -->
+                        <path d="M52 182
+                                 C 53 190, 53.5 191, 60 192
+                                 C 53.5 193, 53 194, 52 202
+                                 C 51 194, 50.5 193, 44 192
+                                 C 50.5 191, 51 190, 52 182 Z"
+                              fill="currentColor" opacity="0.4"/>
+                    </svg>
+                </div>
+                <div class="px-hero__bids-pill">
+                    <span data-hero-bids-count>—</span> enchères posées
+                </div>
+            </div>
+
+            <!-- RIGHT: body with price, countdown, CTA -->
+            <div class="px-hero__body">
+                <div class="px-hero__meta">
+                    <span class="px-hero__category" data-hero-category>—</span>
+                    <span class="px-sep">·</span>
+                    <span>présenté par <em data-hero-seller>—</em></span>
+                </div>
+
+                <h1 class="px-hero__title" data-hero-title>chargement du plateau…</h1>
+                <p class="px-hero__desc" data-hero-desc>Les ventes du jour sont en train d'arriver sur la table du commissaire-priseur.</p>
+
+                <div class="px-hero__prices">
+                    <div class="px-hero__price-main">
+                        <div class="px-hero__price-label">Mise actuelle</div>
+                        <div class="px-hero__price-value" data-hero-price>—</div>
+                        <div class="px-hero__price-by">
+                            <span class="px-hero__price-by-lbl">Tenue par</span>
+                            <span class="px-hero__price-by-name" data-hero-bidder>—</span>
+                        </div>
+                    </div>
+                    <div class="px-hero__price-side">
+                        <div class="px-hero__side-row">
+                            <span class="px-hero__side-lbl">Mise de départ</span>
+                            <span class="px-hero__side-val" data-hero-start>—</span>
+                        </div>
+                        <div class="px-hero__side-row" data-hero-buy-row style="display:none">
+                            <span class="px-hero__side-lbl">Achat immédiat</span>
+                            <span class="px-hero__side-val px-hero__side-val--gold" data-hero-buy>—</span>
+                        </div>
+                        <div class="px-hero__side-row">
+                            <span class="px-hero__side-lbl">Prolongation auto</span>
+                            <span class="px-hero__side-val" data-hero-autoext>—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-hero__timer">
+                    <div class="px-hero__timer-bar">
+                        <div class="px-hero__timer-fill" data-hero-fill></div>
+                        <div class="px-hero__timer-pulse" data-hero-pulse></div>
+                    </div>
+                    <div class="px-hero__timer-txt" data-hero-status>préparation du plateau…</div>
+                </div>
+
+                <div class="px-hero__actions">
+                    <button class="px-btn px-btn--primary" type="button" data-hero-bid>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                        <span>Placer une enchère</span>
+                    </button>
+                    <button class="px-btn px-btn--ghost" type="button" data-hero-fav>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>Ajouter aux favoris</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ░░ FLOOR: catalog + live feed ░░ -->
+    <main class="px-floor">
+
+        <section class="px-catalog">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Prochaines ventes</h2>
+                    <span class="px-sec__sub">Catalogue du jour · <em data-catalog-count>—</em> objets en vitrine</span>
+                </div>
+                <nav class="px-tabs">
+                    <button class="px-tab px-tab--active" data-filter="soon">Clôture proche</button>
+                    <button class="px-tab" data-filter="new">Dernières mises</button>
+                </nav>
+            </header>
+            <div class="px-catalog__grid" data-catalog>
+                <article class="px-card px-card--skel"></article>
+                <article class="px-card px-card--skel"></article>
+                <article class="px-card px-card--skel"></article>
+                <article class="px-card px-card--skel"></article>
+                <article class="px-card px-card--skel"></article>
+                <article class="px-card px-card--skel"></article>
+            </div>
+        </section>
+
+        <aside class="px-feed">
+            <header class="px-sec px-sec--rail">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">En direct</h2>
+                    <span class="px-sec__sub">Dernières mises posées</span>
+                </div>
+                <span class="px-feed__ping">
+                    <span class="px-feed__ping-dot"></span>
+                    <span data-feed-cnt>—</span>
+                </span>
+            </header>
+            <ul class="px-feed__list" data-feed>
+                <li class="px-feed__skel"></li>
+                <li class="px-feed__skel"></li>
+                <li class="px-feed__skel"></li>
+                <li class="px-feed__skel"></li>
+                <li class="px-feed__skel"></li>
+                <li class="px-feed__skel"></li>
+            </ul>
+        </aside>
+
+    </main>
+
+    <!-- ░░ ADJUGÉS — recent hammered items ░░ -->
+    <section class="px-sold">
+        <header class="px-sec">
+            <div class="px-sec__title-wrap">
+                <h2 class="px-sec__title">Adjugés</h2>
+                <span class="px-sec__sub">Les ventes tombées sous le marteau · <em>récemment</em></span>
+            </div>
+            <div class="px-sold__legend">
+                <span class="px-sold__legend-stamp">ADJUGÉ</span>
+            </div>
+        </header>
+        <div class="px-sold__strip" data-sold>
+            <div class="px-sold__skel"></div>
+            <div class="px-sold__skel"></div>
+            <div class="px-sold__skel"></div>
+            <div class="px-sold__skel"></div>
+        </div>
+    </section>
+
+    <!-- ░░ LE REGISTRE — footer stats + leaderboards ░░ -->
+    <section class="px-registre">
+        <header class="px-sec">
+            <div class="px-sec__title-wrap">
+                <h2 class="px-sec__title">Le Registre</h2>
+                <span class="px-sec__sub">Comptoir de la maison · cumul public</span>
+            </div>
+        </header>
+
+        <div class="px-stats">
+            <div class="px-stat">
+                <div class="px-stat__label">Ventes ouvertes</div>
+                <div class="px-stat__val" data-stat="active">—</div>
+            </div>
+            <div class="px-stat px-stat--accent">
+                <div class="px-stat__label">Volume total</div>
+                <div class="px-stat__val" data-stat="volume">—</div>
+            </div>
+            <div class="px-stat">
+                <div class="px-stat__label">Enchères posées</div>
+                <div class="px-stat__val" data-stat="bids">—</div>
+            </div>
+            <div class="px-stat">
+                <div class="px-stat__label">Ventes adjugées</div>
+                <div class="px-stat__val" data-stat="ended">—</div>
+            </div>
+            <div class="px-stat">
+                <div class="px-stat__label">Mise moyenne</div>
+                <div class="px-stat__val" data-stat="avg">—</div>
+            </div>
+        </div>
+
+        <div class="px-boards">
+            <section class="px-board">
+                <header class="px-board__head">
+                    <span class="px-board__head-txt">Top vendeurs</span>
+                    <span class="px-board__head-sub">7 jours</span>
+                </header>
+                <ol class="px-board__list" data-board="sellers">
+                    <li class="px-board__skel"></li>
+                    <li class="px-board__skel"></li>
+                    <li class="px-board__skel"></li>
+                    <li class="px-board__skel"></li>
+                </ol>
+            </section>
+            <section class="px-board">
+                <header class="px-board__head">
+                    <span class="px-board__head-txt">Top acheteurs</span>
+                    <span class="px-board__head-sub">7 jours</span>
+                </header>
+                <ol class="px-board__list" data-board="buyers">
+                    <li class="px-board__skel"></li>
+                    <li class="px-board__skel"></li>
+                    <li class="px-board__skel"></li>
+                    <li class="px-board__skel"></li>
+                </ol>
+            </section>
+        </div>
+    </section>
+
+    </section><!-- end view: salle -->
+
+    <!-- ░░ VIEW: Cours des prix ░░ -->
+    <section class="px-view" data-view="prices" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Cours des prix</h2>
+                    <span class="px-sec__sub">Historique & tendances par objet · <em>données publiques</em></span>
+                </div>
+            </header>
+
+            <div class="px-prices__search">
+                <span class="px-prices__search-icon">›</span>
+                <input type="search" class="px-prices__search-input" data-price-search placeholder="Rechercher un objet — ex. T4 blaze, endium nugget, supreme gem…" autocomplete="off">
+                <span class="px-prices__search-kbd">↵</span>
+                <div class="px-prices__suggestions" data-price-suggestions hidden></div>
+            </div>
+
+            <div class="px-prices__body" data-price-body>
+                <div class="px-prices__empty">
+                    <b>Choisissez un objet</b>
+                    Tapez dans la barre ci-dessus ou sélectionnez un objet populaire ci-dessous pour afficher son historique complet.
+                </div>
+            </div>
+
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title px-sec__title--sm">Objets populaires</h2>
+                    <span class="px-sec__sub">Les plus vendus sur 30 jours</span>
+                </div>
+            </header>
+            <div class="px-prices__popular" data-prices-popular>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: En attente (pending finalizations) ░░ -->
+    <section class="px-view" data-view="pending" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Enchères en attente</h2>
+                    <span class="px-sec__sub">Ventes clôturées · confirmation vendeur ou paiement de la taxe à finaliser</span>
+                </div>
+                <div class="px-tabs">
+                    <button class="px-tab px-tab--active" type="button" data-pending-filter="all">Tout</button>
+                    <button class="px-tab" type="button" data-pending-filter="seller">Vendeur</button>
+                    <button class="px-tab" type="button" data-pending-filter="tax">Taxe</button>
+                </div>
+            </header>
+            <div class="px-pending" data-pending>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Archive ░░ -->
+    <section class="px-view" data-view="archive" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Archive des enchères</h2>
+                    <span class="px-sec__sub">Les ventes clôturées, classées par date de chute du marteau · <em data-archive-count>—</em> ventes</span>
+                </div>
+                <div class="px-tabs">
+                    <button class="px-tab px-tab--active" type="button" data-archive-filter="all">Tous</button>
+                    <button class="px-tab" type="button" data-archive-filter="sold">Adjugés</button>
+                    <button class="px-tab" type="button" data-archive-filter="unsold">Invendus</button>
+                </div>
+            </header>
+            <div class="px-archive__grid" data-archive>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+                <div class="px-card px-card--skel"></div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Ventes flash ░░ -->
+    <section class="px-view" data-view="flash" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Ventes flash</h2>
+                    <span class="px-sec__sub">Sessions rapides · chronomètre court · volume concentré</span>
+                </div>
+            </header>
+            <div class="px-flash" data-flash>
+                <div class="px-flash__empty">
+                    <span class="px-flash__empty-mark">◈</span>
+                    <h3>Aucune session flash en cours.</h3>
+                    <p>Les ventes flash sont annoncées sur Discord avant leur ouverture. Cette zone s'activera dès qu'une session démarre.</p>
+                </div>
+            </div>
+
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title px-sec__title--sm">Sessions passées</h2>
+                    <span class="px-sec__sub">Historique des ventes flash</span>
+                </div>
+            </header>
+            <div class="px-flash__history" data-flash-history>
+                <div class="px-sold__skel"></div>
+                <div class="px-sold__skel"></div>
+                <div class="px-sold__skel"></div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Loteries ░░ -->
+    <section class="px-view" data-view="loteries" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Loteries de la maison</h2>
+                    <span class="px-sec__sub">Tirages publics · gains distribués par le bot</span>
+                </div>
+            </header>
+            <h3 class="px-subhead">Loteries en cours</h3>
+            <div class="px-gw__grid" data-gw-active>
+                <div class="px-gw__empty">Aucune loterie ouverte pour l'instant.</div>
+            </div>
+            <h3 class="px-subhead">Loteries clôturées</h3>
+            <div class="px-gw__grid" data-gw-ended>
+                <div class="px-sold__skel"></div>
+                <div class="px-sold__skel"></div>
+                <div class="px-sold__skel"></div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Demandes ░░ -->
+    <section class="px-view" data-view="demandes" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Demandes de vente</h2>
+                    <span class="px-sec__sub">Proposez un objet à la maison · approuvé par un modérateur</span>
+                </div>
+            </header>
+
+            <div class="px-form-wall" data-demandes-wall style="display:none">
+                <p><b>Connectez-vous pour déposer une demande.</b>Les demandes sont examinées par l'équipe de modération avant ouverture à l'enchère.</p>
+                <a class="px-btn px-btn--primary" href="/login?next=/preprod">Se connecter</a>
+            </div>
+
+            <form class="px-form" data-demandes-form novalidate>
+                <div class="px-form__grid">
+                    <div class="px-form__field">
+                        <label class="px-form__lbl">Titre de l'objet</label>
+                        <input type="text" name="title" required maxlength="100" placeholder="ex. 20 T4 Blaze">
+                    </div>
+                    <div class="px-form__field">
+                        <label class="px-form__lbl">Mise de départ ($)</label>
+                        <input type="text" name="starting_price" inputmode="numeric" required placeholder="100000">
+                    </div>
+                    <div class="px-form__field">
+                        <label class="px-form__lbl">Durée (heures)</label>
+                        <input type="text" name="duration_hours" inputmode="numeric" required value="24" placeholder="24">
+                    </div>
+                    <div class="px-form__field">
+                        <label class="px-form__lbl">Achat immédiat ($) · optionnel</label>
+                        <input type="text" name="buy_now_price" inputmode="numeric" placeholder="—">
+                    </div>
+                </div>
+                <div class="px-form__actions">
+                    <button type="submit" class="px-btn px-btn--primary">Déposer la demande</button>
+                    <span class="px-form__hint">Votre demande sera examinée dans les 24 h par un modérateur.</span>
+                </div>
+                <div class="px-form__error" data-form-error style="display:none"></div>
+            </form>
+
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title px-sec__title--sm">Demandes en attente</h2>
+                    <span class="px-sec__sub">Objets en attente d'approbation</span>
+                </div>
+            </header>
+            <div class="px-req__list" data-demandes-list>
+                <div class="px-req__empty">Connectez-vous pour voir les demandes ouvertes.</div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Tickets ░░ -->
+    <section class="px-view" data-view="tickets" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Tickets</h2>
+                    <span class="px-sec__sub">Assistance privée avec l'équipe · technique, ventes, litiges</span>
+                </div>
+            </header>
+
+            <div class="px-form-wall" data-tickets-wall style="display:none">
+                <p><b>Connectez-vous pour ouvrir un ticket.</b>Les échanges restent privés entre vous et la modération.</p>
+                <a class="px-btn px-btn--primary" href="/login?next=/preprod">Se connecter</a>
+            </div>
+
+            <form class="px-form" data-tickets-form novalidate>
+                <div class="px-form__grid">
+                    <div class="px-form__field">
+                        <label class="px-form__lbl">Type</label>
+                        <select name="type" required>
+                            <option value="technical">Technique</option>
+                            <option value="sale">Vente / litige</option>
+                            <option value="giveaway">Loterie</option>
+                        </select>
+                    </div>
+                    <div class="px-form__field px-form__field--wide">
+                        <label class="px-form__lbl">Sujet</label>
+                        <input type="text" name="subject" required maxlength="120" placeholder="Résumé du problème">
+                    </div>
+                </div>
+                <div class="px-form__field">
+                    <label class="px-form__lbl">Description</label>
+                    <textarea name="description" rows="4" placeholder="Décrivez la situation en détail…"></textarea>
+                </div>
+                <div class="px-form__actions">
+                    <button type="submit" class="px-btn px-btn--primary">Ouvrir le ticket</button>
+                </div>
+                <div class="px-form__error" data-ticket-error style="display:none"></div>
+            </form>
+
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title px-sec__title--sm">Mes tickets</h2>
+                    <span class="px-sec__sub">Ouverts et clôturés</span>
+                </div>
+            </header>
+            <div class="px-tkt__list" data-tickets-list>
+                <div class="px-req__empty">Connectez-vous pour voir vos tickets.</div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Règlement ░░ -->
+    <section class="px-view" data-view="reglement" hidden>
+        <section class="px-rules">
+            <header class="px-rules__hero">
+                <span class="px-rules__eyebrow" data-reglement-eyebrow>Règlement</span>
+                <h1 class="px-rules__title" data-reglement-title>Le règlement <em>de la maison</em></h1>
+                <p class="px-rules__lead" data-reglement-lead>Les enchères Paladium sont publiques, tenues par des modérateurs humains, et arbitrées selon les règles suivantes. Participer, c'est accepter ce cadre.</p>
+            </header>
+
+            <article class="px-rules__art" data-reglement-body>
+                <p style="opacity:.6">Chargement du règlement…</p>
+            </article>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Profil ░░ -->
+    <section class="px-view" data-view="profil" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Profils & vendeurs</h2>
+                    <span class="px-sec__sub">Recherchez un joueur · consultez son historique public</span>
+                </div>
+                <button class="px-btn px-btn--ghost" type="button" data-profile-me>Voir mon profil</button>
+            </header>
+
+            <div class="px-profile__search">
+                <span class="px-profile__search-icon">›</span>
+                <input type="search" class="px-profile__search-input" data-profile-search placeholder="Rechercher un joueur — tapez un pseudo" autocomplete="off">
+                <div class="px-profile__suggestions" data-profile-suggestions hidden></div>
+            </div>
+
+            <div class="px-profile" data-profile>
+                <div class="px-profile__placeholder">
+                    <b>Aucun profil affiché</b>
+                    Recherchez un joueur dans la barre ci-dessus, cliquez sur un pseudo dans le catalogue ou affichez votre propre profil.
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ VIEW: Admin ░░ -->
+    <section class="px-view" data-view="admin" hidden>
+        <section class="px-page">
+            <header class="px-sec">
+                <div class="px-sec__title-wrap">
+                    <h2 class="px-sec__title">Outils de modération</h2>
+                    <span class="px-sec__sub">Actions rapides · réservé aux modérateurs</span>
+                </div>
+            </header>
+            <div class="px-admin" data-admin>
+                <div class="px-form-wall">
+                    <p><b>Accès restreint.</b>Cette vue est réservée aux modérateurs de la maison.</p>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- ░░ FOOTER ░░ -->
+    <footer class="px-foot">
+        <div class="px-foot__left">
+            <svg width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.6">
+                <path d="M10 38 L28 20 M30 18 L38 26 M24 14 L34 24"/>
+                <rect x="26" y="14" width="10" height="10" transform="rotate(45 31 19)"/>
+            </svg>
+            Salle des Enchères · Paladium · maison publique
+        </div>
+        <div class="px-foot__right">
+            <span>Les enchères sont publiques · signées sur Discord</span>
+            <span class="px-sep">·</span>
+            <span>édition 2026.04.14 · build&nbsp;l</span>
+        </div>
+    </footer>
+
+    <div class="px-badge" aria-hidden="true">
+        <span class="px-badge__dot"></span>
+        PREPROD · DESIGN PREVIEW
+    </div>
+
+    <!-- ░░ TOASTS ░░ -->
+    <div class="px-toasts" data-toasts aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ░░ DETAIL MODAL ░░ -->
+    <div class="px-modal" data-modal hidden>
+        <div class="px-modal__overlay" data-modal-close></div>
+        <div class="px-modal__box" role="dialog" aria-modal="true" aria-labelledby="px-modal-title">
+            <button class="px-modal__x" type="button" data-modal-close aria-label="Fermer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+
+            <header class="px-modal__head">
+                <div class="px-modal__head-row">
+                    <div class="px-modal__breadcrumb">
+                        <span class="px-modal__cat" data-modal-cat>—</span>
+                        <span class="px-sep">·</span>
+                        <span>présenté par <em data-modal-seller>—</em></span>
+                    </div>
+                </div>
+                <h2 class="px-modal__title" id="px-modal-title" data-modal-title>—</h2>
+                <p class="px-modal__desc" data-modal-desc>—</p>
+            </header>
+
+            <div class="px-modal__grid">
+                <section class="px-modal__main">
+                    <div class="px-modal__price-hero">
+                        <div class="px-modal__price-cluster">
+                            <div class="px-modal__price-lbl">Mise actuelle</div>
+                            <div class="px-modal__price-val" data-modal-price>—</div>
+                            <div class="px-modal__price-by">
+                                <span class="px-modal__price-by-lbl">tenue par</span>
+                                <span class="px-modal__price-by-name" data-modal-bidder>—</span>
+                                <span class="px-sep">·</span>
+                                <b data-modal-bids>—</b> enchères
+                            </div>
+                        </div>
+                        <div class="px-modal__price-side">
+                            <div class="px-modal__side-row">
+                                <span>Mise de départ</span>
+                                <b data-modal-start>—</b>
+                            </div>
+                            <div class="px-modal__side-row" data-modal-buy-row style="display:none">
+                                <span>Achat immédiat</span>
+                                <b class="px-modal__gold" data-modal-buy>—</b>
+                            </div>
+                            <div class="px-modal__side-row">
+                                <span>Prolongation</span>
+                                <b data-modal-autoext>—</b>
+                            </div>
+                            <div class="px-modal__side-row" data-modal-end-row style="display:none">
+                                <span>Date de l'enchère</span>
+                                <b data-modal-end>—</b>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-modal__timer">
+                        <div class="px-modal__timer-bar"><div class="px-modal__timer-fill" data-modal-fill></div></div>
+                        <div class="px-modal__timer-txt" data-modal-status>—</div>
+                    </div>
+
+                    <!-- Login wall (anonymous) -->
+                    <div class="px-modal__wall" data-modal-wall style="display:none">
+                        <div class="px-modal__wall-txt">
+                            <b>Connectez-vous pour participer.</b>
+                            L'accès est libre après authentification via Discord.
+                        </div>
+                        <a class="px-btn px-btn--primary" href="/login?next=/preprod">Se connecter</a>
+                    </div>
+
+                    <!-- Bid form (authenticated) -->
+                    <form class="px-modal__form" data-modal-form style="display:none" novalidate>
+                        <div class="px-modal__field">
+                            <label class="px-modal__field-lbl" for="px-bid-input">Votre enchère</label>
+                            <div class="px-modal__input-wrap">
+                                <span class="px-modal__currency" data-modal-currency>$</span>
+                                <input id="px-bid-input" type="text" inputmode="numeric" data-modal-bid-input autocomplete="off" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="px-modal__quick">
+                            <button type="button" data-quick="min">+ min</button>
+                            <button type="button" data-quick="5">+ 5 %</button>
+                            <button type="button" data-quick="10">+ 10 %</button>
+                            <button type="button" data-quick="25">+ 25 %</button>
+                        </div>
+                        <div class="px-modal__hint">
+                            Mise minimale&nbsp;<b data-modal-min>—</b>
+                            <span data-modal-hint-err class="px-modal__hint-err" style="display:none"></span>
+                        </div>
+                        <div class="px-modal__actions">
+                            <button type="submit" class="px-btn px-btn--primary" data-modal-submit>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                                <span>Adjuger cette mise</span>
+                            </button>
+                            <button type="button" class="px-btn px-btn--gold-outline" data-modal-buynow style="display:none">
+                                Achat immédiat <b data-modal-buy-side>—</b>
+                            </button>
+                            <button type="button" class="px-btn px-btn--ghost" data-modal-fav aria-pressed="false">
+                                <svg class="px-icon-heart" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                <span data-modal-fav-lbl>Favori</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Autobid panel -->
+                    <div class="px-autobid" data-modal-autobid style="display:none">
+                        <header class="px-autobid__head">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span class="px-autobid__title">Enchère automatique</span>
+                            <span class="px-autobid__state" data-autobid-state>inactive</span>
+                        </header>
+                        <p class="px-autobid__hint">Fixez un montant maximum — nous surenchérirons automatiquement jusqu'à ce plafond quand un concurrent montera.</p>
+                        <form class="px-autobid__form" data-autobid-form>
+                            <div class="px-modal__input-wrap">
+                                <span class="px-modal__currency" data-autobid-currency>$</span>
+                                <input type="text" inputmode="numeric" data-autobid-input placeholder="montant maximum" autocomplete="off">
+                            </div>
+                            <div class="px-autobid__actions">
+                                <button type="submit" class="px-btn px-btn--gold-outline">Activer</button>
+                                <button type="button" class="px-btn px-btn--ghost" data-autobid-cancel style="display:none">Retirer</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <aside class="px-modal__side-panel">
+                    <header class="px-modal__tabs">
+                        <button class="px-modal__tab px-modal__tab--active" type="button" data-modal-tab="history">
+                            Historique <span class="px-modal__tab-cnt" data-modal-history-cnt>—</span>
+                        </button>
+                        <button class="px-modal__tab" type="button" data-modal-tab="chat">
+                            Salon <span class="px-modal__tab-cnt" data-modal-chat-cnt>—</span>
+                        </button>
+                    </header>
+
+                    <div class="px-modal__pane" data-modal-pane="history">
+                        <ol class="px-modal__history" data-modal-history>
+                            <li class="px-modal__history-empty">—</li>
+                        </ol>
+                    </div>
+
+                    <div class="px-modal__pane" data-modal-pane="chat" hidden>
+                        <div class="px-chat">
+                            <ul class="px-chat__messages" data-modal-chat>
+                                <li class="px-chat__empty">Chargement du salon…</li>
+                            </ul>
+                            <form class="px-chat__form" data-modal-chat-form>
+                                <input type="text" maxlength="400" data-modal-chat-input placeholder="Commenter cet objet…" autocomplete="off">
+                                <button type="submit" class="px-chat__send" title="Envoyer">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- ░░ MY BIDS / FAVORITES DRAWER ░░ -->
+    <aside class="px-drawer" data-drawer="mybids" hidden>
+        <div class="px-drawer__overlay" data-drawer-close></div>
+        <section class="px-drawer__box" role="dialog" aria-modal="true" aria-label="Mes enchères et favoris">
+            <header class="px-drawer__head">
+                <h3 class="px-drawer__title">Mon pupitre</h3>
+                <button class="px-modal__x" type="button" data-drawer-close aria-label="Fermer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </header>
+
+            <div class="px-drawer__wall" data-drawer-wall style="display:none">
+                <p><b>Connectez-vous</b> pour consulter vos enchères en cours et vos favoris.</p>
+                <a class="px-btn px-btn--primary" href="/login?next=/preprod">Se connecter</a>
+            </div>
+
+            <div class="px-drawer__body" data-drawer-body>
+                <section class="px-drawer__section">
+                    <header class="px-drawer__section-head">
+                        <span class="px-drawer__section-txt">Mes enchères en cours</span>
+                        <span class="px-drawer__section-cnt" data-drawer-bids-cnt>—</span>
+                    </header>
+                    <ul class="px-drawer__list" data-drawer-bids></ul>
+                </section>
+                <section class="px-drawer__section">
+                    <header class="px-drawer__section-head">
+                        <span class="px-drawer__section-txt">Mes favoris</span>
+                        <span class="px-drawer__section-cnt" data-drawer-favs-cnt>—</span>
+                    </header>
+                    <ul class="px-drawer__list" data-drawer-favs></ul>
+                </section>
+            </div>
+        </section>
+    </aside>
+
+    <script type="module" src="/static/js/auctions_preprod.js?v=20260416r1"></script>
+</body>
+</html>

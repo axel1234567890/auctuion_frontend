@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salle des Enchères — BanaBot</title>
+    <meta name="theme-color" content="#0b1120">
+    <meta name="description" content="Enchères en temps réel — BanaBot Auction House">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Enchères">
+    <link rel="manifest" href="/static/auction_manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/auctions.css?v=20260319f5">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+    <div class="auc-scanline"></div>
+
+    <!-- ═══════════════════════ TOP BAR ═══════════════════════ -->
+    <header class="auc-topbar">
+        <div class="auc-topbar__left">
+            <button class="auc-hamburger" id="hamburger-btn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="auc-topbar__brand" id="brand-home" href="#floor" title="Retour à l'accueil">
+                <svg class="auc-topbar__gavel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                <span class="auc-topbar__title">Enchères</span>
+                <span class="auc-topbar__live" id="live-pill"><span class="auc-topbar__live-dot"></span>LIVE</span>
+            </a>
+        </div>
+        <div class="auc-topbar__center">
+            <div class="auc-topbar__ticker">
+                <div class="auc-ticker-item"><span class="auc-ticker-label">Actives</span><span class="auc-ticker-val" id="tk-active">—</span></div>
+                <div class="auc-ticker-sep"></div>
+                <div class="auc-ticker-item"><span class="auc-ticker-label">Volume</span><span class="auc-ticker-val" id="tk-volume">—</span></div>
+                <div class="auc-ticker-sep"></div>
+                <div class="auc-ticker-item"><span class="auc-ticker-label">Enchères</span><span class="auc-ticker-val" id="tk-bids">—</span></div>
+                <div class="auc-ticker-sep"></div>
+                <div class="auc-ticker-item"><span class="auc-ticker-label">En ligne</span><span class="auc-ticker-val" id="tk-online"><span class="auc-online-dot"></span>—</span></div>
+            </div>
+        </div>
+        <div class="auc-topbar__right">
+            <button class="auc-theme-toggle" id="theme-toggle" title="Changer de thème">
+                <svg class="auc-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                <svg class="auc-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <div class="auc-topbar__ws" id="ws-indicator" title="Déconnecté"><span class="auc-ws-dot"></span></div>
+            <div class="auc-topbar__user" id="user-area">
+                <a href="/login?next=/auctions" class="auc-btn auc-btn--login" id="login-btn">Connexion</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════ LAYOUT ═══════════════════════ -->
+    <div class="auc-shell">
+        <div class="auc-sidebar-overlay" id="sidebar-overlay"></div>
+        <aside class="auc-sidebar" id="sidebar">
+            <nav class="auc-nav">
+                <div class="auc-nav__label">Navigation</div>
+                <button class="auc-nav__item auc-nav__item--active" data-view="floor">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    Salle des enchères
+                </button>
+                <button class="auc-nav__item" data-view="stats">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    Statistiques
+                </button>
+                <button class="auc-nav__item" data-view="prices">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Cours des prix
+                </button>
+                <button class="auc-nav__item auc-nav__item--fav" data-view="favorites" id="nav-favorites" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Favoris
+                </button>
+                <button class="auc-nav__item" data-view="mybids" id="nav-mybids" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-6"/></svg>
+                    Mes enchères
+                </button>
+                <button class="auc-nav__item" data-view="requests" id="nav-requests" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Demandes
+                </button>
+                <button class="auc-nav__item" data-view="tickets" id="nav-tickets" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+                    Tickets
+                    <span class="auc-nav__badge" id="tickets-badge" style="display:none"></span>
+                </button>
+                <button class="auc-nav__item" data-view="pending" id="nav-pending" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    En attente
+                    <span class="auc-nav__badge" id="pending-badge" style="display:none"></span>
+                </button>
+                <button class="auc-nav__item" data-view="archive" id="nav-archive" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                    Archive
+                </button>
+                <button class="auc-nav__item" data-view="flash" id="nav-flash">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    Flash
+                    <span class="auc-nav__badge" id="flash-live-badge" style="display:none;background:#22c55e;color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;margin-left:4px">LIVE</span>
+                </button>
+                <button class="auc-nav__item" data-view="giveaway">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                    Giveaways
+                </button>
+                <button class="auc-nav__item" data-view="profile">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profil joueur
+                </button>
+                <button class="auc-nav__item" data-view="rules">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="12" y1="9" x2="12.01" y2="9"/></svg>
+                    Règlement
+                </button>
+                <button class="auc-nav__item" data-view="pricing" id="nav-pricing" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Tarifs
+                </button>
+                <button class="auc-nav__item" data-view="verify" id="nav-verify" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Vérification
+                    <span class="auc-nav__badge" id="verify-badge" style="display:none"></span>
+                </button>
+                <div class="auc-nav__label" id="admin-nav-label" style="display:none">Administration</div>
+                <button class="auc-nav__item" data-view="admin" id="nav-admin" style="display:none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    Admin
+                    <span class="auc-nav__badge" id="pala-nav-badge" style="display:none"></span>
+                </button>
+            </nav>
+            <div class="auc-sidebar__search">
+                <svg class="auc-sidebar__search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="auc-sidebar__search-input" id="search-input" placeholder="Rechercher..." autocomplete="off">
+                <div class="auc-suggest" id="search-suggest" style="display:none"></div>
+            </div>
+            <div class="auc-sidebar__price-filter">
+                <div class="auc-sidebar__price-label">Budget</div>
+                <div class="auc-sidebar__price-row">
+                    <input type="number" class="auc-sidebar__price-input" id="price-min" placeholder="Min $" min="0" inputmode="numeric">
+                    <span class="auc-sidebar__price-sep">—</span>
+                    <input type="number" class="auc-sidebar__price-input" id="price-max" placeholder="Max $" min="0" inputmode="numeric">
+                </div>
+            </div>
+            <button class="auc-sidebar__clear-filters" id="clear-filters-btn" style="display:none" title="Réinitialiser les filtres">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+                Effacer les filtres
+            </button>
+            <div class="auc-sidebar__sort">
+                <select class="auc-sidebar__sort-select" id="sort-select">
+                    <option value="ending_soon">Fin la plus proche</option>
+                    <option value="highest_bid">Enchère la plus haute</option>
+                    <option value="most_bids">Le plus enchéri</option>
+                    <option value="newest">Plus récent</option>
+                </select>
+            </div>
+            <div class="auc-sidebar__featured" id="featured-section" style="display:none">
+                <div class="auc-nav__label">En vedette</div>
+                <div id="featured-list"></div>
+            </div>
+            <div class="auc-sidebar__ad" id="ad-sidebar" style="display:none">
+                <a class="auc-sidebar__ad-link" id="ad-sidebar-link" href="#" target="_blank" rel="noopener">
+                    <img class="auc-sidebar__ad-img" id="ad-sidebar-img" src="" alt="Publicité">
+                </a>
+                <span class="auc-sidebar__ad-tag">AD</span>
+            </div>
+        </aside>
+
+        <main class="auc-main" id="main-content">
+            <!-- ═══ AD BANNER (HEADER) ═══ -->
+            <div class="auc-ad-header" id="ad-header" style="display:none">
+                <a class="auc-ad-header__link" id="ad-header-link" href="#" target="_blank" rel="noopener">
+                    <img class="auc-ad-header__img" id="ad-header-img" src="" alt="Publicité">
+                </a>
+                <span class="auc-ad-header__tag">AD</span>
+            </div>
+
+            <!-- ═══ FLOOR VIEW (category-based) ═══ -->
+            <div class="auc-view" id="view-floor">
+                <!-- ── Featured banner ── -->
+                <div class="auc-spotlight" id="spotlight" style="display:none">
+                    <div class="auc-spotlight__header">
+                        <div class="auc-spotlight__badge">&#9733; EN VEDETTE</div>
+                        <div class="auc-spotlight__arrows">
+                            <button class="auc-spotlight__arrow" id="spot-prev" aria-label="Précédent">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <button class="auc-spotlight__arrow" id="spot-next" aria-label="Suivant">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="auc-spotlight__track" id="spot-track"></div>
+                    <div class="auc-spotlight__dots" id="spot-dots"></div>
+                </div>
+                <div id="auction-categories"></div>
+                <div class="auc-empty" id="empty-floor" style="display:none">
+                    <div class="auc-empty__gavel">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
+                    </div>
+                    <h3>Aucune enchère en cours</h3>
+                    <p>Les nouvelles enchères apparaîtront ici en temps réel</p>
+                    <button class="auc-btn auc-btn--login auc-empty__cta" onclick="switchView('requests')">Soumettre une demande d'enchère</button>
+                </div>
+            </div>
+
+            <!-- ═══ STATS VIEW ═══ -->
+            <div class="auc-view" id="view-stats" style="display:none">
+                <h2 class="auc-view__title">Statistiques</h2>
+                <div class="auc-stats-row" id="stats-cards"></div>
+                <div class="auc-boards">
+                    <div class="auc-board">
+                        <h3 class="auc-board__title"><span class="auc-board__icon">&#127942;</span>Top Vendeurs</h3>
+                        <div class="auc-board__list" id="top-sellers"></div>
+                    </div>
+                    <div class="auc-board">
+                        <h3 class="auc-board__title"><span class="auc-board__icon">&#128176;</span>Top Acheteurs</h3>
+                        <div class="auc-board__list" id="top-buyers"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PRICES VIEW ═══ -->
+            <div class="auc-view" id="view-prices" style="display:none">
+                <h2 class="auc-view__title">Cours des prix</h2>
+
+                <div class="auc-prices-search">
+                    <svg class="auc-prices-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" class="auc-prices-search__input" id="price-search" placeholder="Rechercher un item..." autocomplete="off">
+                    <div class="auc-prices-suggestions" id="price-suggestions" style="display:none"></div>
+                </div>
+
+                <!-- Stats cards for selected item -->
+                <div class="auc-prices-stats" id="price-stats" style="display:none">
+                    <div class="auc-prices-stat">
+                        <span class="auc-prices-stat__label">Ventes</span>
+                        <span class="auc-prices-stat__value" id="ps-count">—</span>
+                    </div>
+                    <div class="auc-prices-stat">
+                        <span class="auc-prices-stat__label">Prix moyen</span>
+                        <span class="auc-prices-stat__value" id="ps-avg">—</span>
+                    </div>
+                    <div class="auc-prices-stat">
+                        <span class="auc-prices-stat__label">Min</span>
+                        <span class="auc-prices-stat__value" id="ps-min">—</span>
+                    </div>
+                    <div class="auc-prices-stat">
+                        <span class="auc-prices-stat__label">Max</span>
+                        <span class="auc-prices-stat__value" id="ps-max">—</span>
+                    </div>
+                    <div class="auc-prices-stat">
+                        <span class="auc-prices-stat__label">Tendance</span>
+                        <span class="auc-prices-stat__value" id="ps-trend">—</span>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="auc-prices-chart-wrap" id="price-chart-wrap" style="display:none">
+                    <canvas id="price-chart"></canvas>
+                </div>
+
+                <!-- Sales table -->
+                <div class="auc-prices-table-wrap" id="price-table-wrap" style="display:none">
+                    <h3 class="auc-prices-table__title">Historique des ventes</h3>
+                    <div class="auc-prices-table" id="price-table"></div>
+                </div>
+
+                <!-- Item list (popular items) -->
+                <div class="auc-prices-popular" id="price-popular">
+                    <h3 class="auc-prices-popular__title">Items les plus vendus</h3>
+                    <div class="auc-prices-popular__grid" id="popular-items-grid"></div>
+                </div>
+            </div>
+
+
+            <!-- ═══ FAVORITES VIEW ═══ -->
+            <div class="auc-view" id="view-favorites" style="display:none">
+                <h2 class="auc-view__title">Mes favoris</h2>
+                <div class="auc-cat__grid" id="favorites-grid"></div>
+                <div class="auc-empty" id="empty-favorites" style="display:none">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <h3>Aucun favori</h3>
+                    <p>Cliquez sur l'étoile ☆ d'une enchère pour l'ajouter à vos favoris</p>
+                    <button class="auc-btn auc-btn--login auc-empty__cta" onclick="switchView('floor')">Voir les enchères en cours</button>
+                </div>
+            </div>
+
+            <!-- ═══ MY BIDS VIEW ═══ -->
+            <div class="auc-view" id="view-mybids" style="display:none">
+                <h2 class="auc-view__title">Mes enchères</h2>
+                <div class="auc-cat__grid" id="mybids-grid"></div>
+                <div class="auc-empty" id="empty-mybids" style="display:none">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    <h3>Aucune participation</h3>
+                    <p>Vos enchères apparaitront ici une fois que vous aurez enchéri</p>
+                    <button class="auc-btn auc-btn--login auc-empty__cta" onclick="switchView('floor')">Parcourir les enchères</button>
+                </div>
+            </div>
+
+            <!-- ═══ PROFILE VIEW ═══ -->
+            <div class="auc-view" id="view-profile" style="display:none">
+                <h2 class="auc-view__title">Profil joueur</h2>
+                <div class="auc-profile-search">
+                    <svg class="auc-profile-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" class="auc-profile-search__input" id="profile-search" placeholder="Rechercher un joueur (pseudo ou ID)..." autocomplete="off">
+                    <div class="auc-profile-suggestions" id="profile-suggestions" style="display:none"></div>
+                </div>
+                <div id="profile-content" style="display:none">
+                    <div class="auc-profile-header" id="profile-header"></div>
+                    <div class="auc-profile-stats" id="profile-stats"></div>
+                    <div class="auc-profile-sections">
+                        <div class="auc-profile-section" id="profile-selling-section">
+                            <h3 class="auc-profile-section__title">Ventes</h3>
+                            <div class="auc-cat__grid" id="profile-selling-grid"></div>
+                        </div>
+                        <div class="auc-profile-section" id="profile-buying-section">
+                            <h3 class="auc-profile-section__title">Achats / Participations</h3>
+                            <div class="auc-cat__grid" id="profile-buying-grid"></div>
+                        </div>
+                        <div class="auc-profile-section" id="profile-ratings-section" style="display:none">
+                            <h3 class="auc-profile-section__title">Avis</h3>
+                            <div id="profile-ratings-summary"></div>
+                            <div id="profile-ratings-list"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="auc-empty" id="empty-profile">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <h3>Rechercher un joueur</h3>
+                    <p>Entrez un pseudo ou un ID Discord pour voir son profil d'enchères</p>
+                </div>
+            </div>
+
+            <!-- ═══ VERIFY VIEW ═══ -->
+            <div class="auc-view" id="view-verify" style="display:none">
+                <h2 class="auc-view__title">Vérification d'identité</h2>
+                <div class="auc-verify-card" id="verify-card">
+                    <div class="auc-verify-card__icon" id="verify-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <h3 class="auc-verify-card__title" id="verify-title">Chargement...</h3>
+                    <p class="auc-verify-card__desc" id="verify-desc"></p>
+                    <a class="auc-btn auc-btn--bid auc-verify-card__btn" id="verify-action-btn" style="display:none" target="_blank" rel="noopener">Vérifier mon identité</a>
+                </div>
+                <div class="auc-verify-info">
+                    <h4>Pourquoi la vérification ?</h4>
+                    <ul>
+                        <li>Empêcher l'utilisation de comptes alternatifs (multi-comptes)</li>
+                        <li>Assurer l'équité des enchères pour tous les participants</li>
+                        <li>Protéger contre la fraude et les manipulations de prix</li>
+                    </ul>
+                    <h4>Comment ça marche ?</h4>
+                    <ul>
+                        <li>Cliquez sur "Vérifier mon identité"</li>
+                        <li>Connectez-vous avec votre compte Discord</li>
+                        <li>La vérification est automatique et prend quelques secondes</li>
+                        <li>Une fois vérifié, vous pouvez enchérir librement</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ═══ RULES VIEW ═══ -->
+            <div class="auc-view" id="view-rules" style="display:none">
+                <h2 class="auc-view__title">Règlement</h2>
+
+                <div class="auc-rules">
+                    <div class="auc-rules__hero">
+                        <h3 class="auc-rules__hero-title">Enchères Paladium</h3>
+                        <p class="auc-rules__hero-sub">Prenez connaissance du règlement avant de participer aux enchères.</p>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Accès au serveur</h4>
+                            <p>La vérification d'identité est <strong>obligatoire</strong> pour accéder aux enchères et enchérir. Elle permet de lutter contre les multi-comptes et garantir l'équité pour tous.</p>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Respect &amp; comportement</h4>
+                            <ul class="auc-rules__list">
+                                <li>Aucune insulte, harcèlement ou propos discriminatoire ne sera toléré.</li>
+                                <li>Interdiction de flood, spam, publicité ou liens non autorisés.</li>
+                                <li>Chaque salon a une fonction précise, merci de les utiliser correctement.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon auc-rules__section-icon--staff">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Staff</h4>
+                            <p>Les décisions du staff sont <strong>finales</strong>. En cas de problème, ouvrez un ticket plutôt que de créer un conflit public.</p>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__divider">
+                        <span>Règles des enchères</span>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon auc-rules__section-icon--gold">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">1 enchère par personne</h4>
+                            <p>Une seule enchère active par personne à la fois.</p>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon auc-rules__section-icon--gold">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Fin d'enchère</h4>
+                            <p>À l'heure de fin, une <strong>période d'attente d'1 minute</strong> est appliquée. Si aucune nouvelle enchère n'est faite durant cette minute, l'enchère se termine définitivement.</p>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon auc-rules__section-icon--gold">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Réenchère minimale : +5%</h4>
+                            <p>Toute nouvelle enchère doit être supérieure d'au moins <strong>5%</strong> à l'enchère en cours.</p>
+                            <div class="auc-rules__example">
+                                Exemple : item à 100 000 $ &rarr; enchère suivante minimum <strong>105 000 $</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon auc-rules__section-icon--gold">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Taxe de vente &amp; impayés</h4>
+                            <ul class="auc-rules__list">
+                                <li>Une <strong>taxe de 5%</strong> sur le prix de vente final est appliquée au vendeur.</li>
+                                <li><strong>Défaut de paiement :</strong> le vendeur ne pourra plus créer de nouvelles enchères.</li>
+                                <li><strong>Délai dépassé (+ d'1 semaine) :</strong> interdiction totale d'enchérir, achat et vente.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section auc-rules__section--danger">
+                        <div class="auc-rules__section-icon auc-rules__section-icon--red">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Fausses enchères &amp; troll</h4>
+                            <ul class="auc-rules__list">
+                                <li><strong>1er avertissement :</strong> interdiction d'enchérir pendant 7 jours.</li>
+                                <li><strong>2e infraction :</strong> bannissement définitif du serveur.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__section">
+                        <div class="auc-rules__section-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="auc-rules__section-title">Minecraft &amp; Paladium</h4>
+                            <p>Les règles du serveur Paladium doivent être respectées. Toute tentative d'arnaque, de triche ou d'abus du système sera <strong>sévèrement sanctionnée</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__divider">
+                        <span>Sanctions</span>
+                    </div>
+
+                    <div class="auc-rules__sanctions">
+                        <div class="auc-rules__sanction auc-rules__sanction--1">
+                            <span class="auc-rules__sanction-level">Niveau 1</span>
+                            <span class="auc-rules__sanction-label">Mute</span>
+                        </div>
+                        <div class="auc-rules__sanction auc-rules__sanction--2">
+                            <span class="auc-rules__sanction-level">Niveau 2</span>
+                            <span class="auc-rules__sanction-label">Ban temporaire</span>
+                        </div>
+                        <div class="auc-rules__sanction auc-rules__sanction--3">
+                            <span class="auc-rules__sanction-level">Niveau 3</span>
+                            <span class="auc-rules__sanction-label">Ban définitif</span>
+                        </div>
+                    </div>
+
+                    <div class="auc-rules__footer">
+                        Bonne chance dans les enchères !
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PRICING VIEW ═══ -->
+            <div class="auc-view" id="view-pricing" style="display:none">
+                <h2 class="auc-view__title">Nos Tarifs</h2>
+                <p class="auc-view__subtitle" style="color:var(--c-text-muted);margin-bottom:1.5rem;font-size:.85rem">Publicités Discord & Web, abonnement Premium</p>
+
+                <!-- Admin shortcut (managers only) -->
+                <div id="pricing-admin-shortcut" style="display:none;text-align:right;margin-bottom:12px">
+                    <button class="auc-btn auc-btn--outline auc-btn--sm" onclick="switchView('admin');$$('.auc-admin-tab').forEach(t=>t.classList.remove('auc-admin-tab--active'));const pt=$('.auc-admin-tab[data-admin-tab=pricing]');if(pt)pt.classList.add('auc-admin-tab--active');['warnings','config','taxes','paladium','pricing','dedup','lookup'].forEach(k=>{const el=$('#admin-'+k);if(el)el.style.display=k==='pricing'?'':'none';});loadAdminPricing();">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        Configurer les tarifs
+                    </button>
+                </div>
+
+                <!-- Pricing tabs -->
+                <div class="auc-pricing-tabs">
+                    <button class="auc-pricing-tab auc-pricing-tab--active" data-ptab="premium">Premium</button>
+                    <button class="auc-pricing-tab" data-ptab="discord_ad">Pubs Discord</button>
+                    <button class="auc-pricing-tab" data-ptab="web_ad">Pubs Web</button>
+                </div>
+
+                <div class="auc-pricing-grid" id="pricing-grid">
+                    <div style="text-align:center;padding:2rem;color:var(--c-text-muted)">Chargement...</div>
+                </div>
+            </div>
+
+            <!-- ═══ REQUESTS VIEW ═══ -->
+            <div class="auc-view" id="view-requests" style="display:none">
+                <h2 class="auc-view__title">Demandes d'enchères</h2>
+
+                <!-- Submit form -->
+                <div class="auc-req-form" id="req-form-section">
+                    <h3 class="auc-req-form__title">Nouvelle demande</h3>
+                    <form id="req-form" class="auc-req-form__grid">
+                        <div class="auc-req-form__field">
+                            <label for="req-title">Titre de l'item *</label>
+                            <input type="text" id="req-title" maxlength="200" required placeholder="Ex: Épée en diamant Sharpness V">
+                        </div>
+                        <div class="auc-req-form__field">
+                            <label for="req-currency">Devise *</label>
+                            <select id="req-currency" class="auc-input">
+                                <option value="$" selected>$ (Paladium)</option>
+                                <option value="PB">PB</option>
+                            </select>
+                        </div>
+                        <div class="auc-req-form__field">
+                            <label for="req-price">Prix de départ *</label>
+                            <input type="number" id="req-price" min="1" required placeholder="500" inputmode="numeric">
+                        </div>
+                        <div class="auc-req-form__field">
+                            <label for="req-duration">Durée (heures) *</label>
+                            <input type="number" id="req-duration" min="1" required placeholder="24" inputmode="numeric">
+                        </div>
+                        <div class="auc-req-form__field">
+                            <label for="req-buynow">Achat immédiat (opt., min 3x départ)</label>
+                            <input type="number" id="req-buynow" min="0" placeholder="1500" inputmode="numeric">
+                        </div>
+                        <div class="auc-req-form__field auc-req-form__field--wide">
+                            <label for="req-image">Image de l'item (optionnel)</label>
+                            <div class="auc-req-form__file-wrap">
+                                <input type="file" id="req-image" accept="image/png,image/jpeg,image/webp,image/gif">
+                                <div class="auc-req-form__preview" id="req-image-preview" style="display:none">
+                                    <img id="req-image-thumb" alt="Preview">
+                                    <button type="button" class="auc-req-form__preview-remove" id="req-image-remove" title="Retirer">&times;</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="auc-req-form__field auc-req-form__field--wide auc-req-form__actions">
+                            <button type="submit" class="auc-btn auc-btn--bid">Soumettre la demande</button>
+                        </div>
+                    </form>
+                    <div class="auc-req-form__error" id="req-error" style="display:none"></div>
+                </div>
+
+                <!-- Filter -->
+                <div class="auc-req-filter">
+                    <select id="req-status-filter" class="auc-sidebar__sort-select">
+                        <option value="">Tous les statuts</option>
+                        <option value="PENDING">En attente</option>
+                        <option value="APPROVED">Approuvées</option>
+                        <option value="DENIED">Refusées</option>
+                    </select>
+                </div>
+
+                <!-- Request list -->
+                <div class="auc-req-list" id="req-list"></div>
+                <div class="auc-empty" id="empty-requests" style="display:none">
+                    <h3>Aucune demande</h3>
+                    <p>Soumettez une demande d'enchère via le formulaire ci-dessus</p>
+                </div>
+            </div>
+
+            <!-- ═══ TICKETS VIEW ═══ -->
+            <div class="auc-view" id="view-tickets" style="display:none">
+                <h2 class="auc-view__title">Tickets de support</h2>
+
+                <!-- Create ticket form -->
+                <div class="auc-tkt-form" id="ticket-form-section">
+                    <div class="auc-tkt-form__header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+                        <h3>Nouveau ticket</h3>
+                    </div>
+                    <form id="ticket-form" class="auc-tkt-form__body">
+                        <div class="auc-tkt-form__row">
+                            <div class="auc-tkt-form__field">
+                                <label for="ticket-type">Type <span class="auc-tkt-form__req">*</span></label>
+                                <div class="auc-tkt-form__select-wrap">
+                                    <select id="ticket-type" required>
+                                        <option value="technical">🔧 Problème technique</option>
+                                        <option value="sale">💰 Problème de vente</option>
+                                        <option value="giveaway">🎉 Giveaway</option>
+                                    </select>
+                                    <svg class="auc-tkt-form__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </div>
+                            </div>
+                            <div class="auc-tkt-form__field">
+                                <label for="ticket-subject">Sujet <span class="auc-tkt-form__req">*</span></label>
+                                <input type="text" id="ticket-subject" maxlength="200" required placeholder="Décrivez brièvement votre problème...">
+                            </div>
+                        </div>
+                        <div class="auc-tkt-form__field">
+                            <label for="ticket-description">Description <span class="auc-tkt-form__opt">(optionnel)</span></label>
+                            <textarea id="ticket-description" rows="3" maxlength="1000" placeholder="Détails supplémentaires, étapes pour reproduire le problème..."></textarea>
+                        </div>
+                        <div class="auc-tkt-form__row auc-tkt-form__footer">
+                            <div class="auc-tkt-form__field auc-tkt-form__field--small">
+                                <label for="ticket-auction-id">Enchère liée <span class="auc-tkt-form__opt">(optionnel)</span></label>
+                                <input type="text" id="ticket-auction-id" maxlength="100" placeholder="ID enchère...">
+                            </div>
+                            <button type="submit" class="auc-tkt-form__submit">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                Créer le ticket
+                            </button>
+                        </div>
+                    </form>
+                    <div class="auc-tkt-form__error" id="ticket-error" style="display:none"></div>
+                </div>
+
+                <!-- Filter -->
+                <div class="auc-tkt-filters">
+                    <div class="auc-tkt-form__select-wrap auc-tkt-form__select-wrap--sm">
+                        <select id="ticket-status-filter">
+                            <option value="">Tous</option>
+                            <option value="open" selected>Ouverts</option>
+                            <option value="closed">Fermés</option>
+                        </select>
+                        <svg class="auc-tkt-form__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                    <div class="auc-tkt-form__select-wrap auc-tkt-form__select-wrap--sm">
+                        <select id="ticket-type-filter">
+                            <option value="">Tous les types</option>
+                            <option value="technical">🔧 Technique</option>
+                            <option value="sale">💰 Vente</option>
+                            <option value="giveaway">🎉 Giveaway</option>
+                        </select>
+                        <svg class="auc-tkt-form__chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+
+                <!-- Ticket list -->
+                <div class="auc-req-list" id="ticket-list"></div>
+                <div class="auc-empty" id="empty-tickets" style="display:none">
+                    <h3>Aucun ticket</h3>
+                    <p>Créez un ticket de support via le formulaire ci-dessus</p>
+                </div>
+            </div>
+
+            <!-- Ticket detail overlay -->
+            <div class="auc-ticket-detail" id="ticket-detail" style="display:none">
+                <div class="auc-ticket-detail__header">
+                    <button class="auc-ticket-detail__back" id="ticket-back">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        Retour
+                    </button>
+                    <div class="auc-ticket-detail__info" id="ticket-detail-info"></div>
+                    <button class="auc-btn auc-btn--danger" id="ticket-close-btn" style="display:none">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Fermer le ticket
+                    </button>
+                </div>
+                <div class="auc-ticket-chat">
+                    <div class="auc-chat__messages" id="ticket-messages"></div>
+                    <div class="auc-chat__input-area">
+                        <div class="auc-chat__image-preview" id="ticket-image-preview" style="display:none"><img id="ticket-image-thumb" src="" alt=""><button type="button" class="auc-chat__image-remove" id="ticket-image-remove">&times;</button></div>
+                        <form class="auc-chat__input-wrap" id="ticket-chat-form">
+                            <input type="text" class="auc-chat__input" id="ticket-chat-input" placeholder="Écrivez votre message..." maxlength="2000" autocomplete="off">
+                            <button type="submit" class="auc-chat__send" title="Envoyer">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ PENDING VIEW ═══ -->
+            <div class="auc-view" id="view-pending" style="display:none">
+                <h2 class="auc-view__title">Enchères en attente</h2>
+                <div class="auc-fin-grid" id="pending-list"></div>
+                <div id="empty-pending" class="auc-empty" style="display:none">Aucune enchère en attente de finalisation</div>
+            </div>
+
+            <!-- ═══ ARCHIVE VIEW ═══ -->
+            <div class="auc-view" id="view-archive" style="display:none">
+                <h2 class="auc-view__title">Enchères finalisées</h2>
+                <div class="auc-fin-grid" id="archive-list"></div>
+                <div id="empty-archive" class="auc-empty" style="display:none">Aucune enchère finalisée</div>
+                <div style="text-align:center;margin-top:16px">
+                    <button class="auc-btn auc-btn--outline" id="archive-load-more" style="display:none">Charger plus</button>
+                </div>
+            </div>
+
+            <!-- ═══ FLASH AUCTION VIEW ═══ -->
+            <div class="auc-view" id="view-flash" style="display:none">
+                <div id="flash-content"></div>
+            </div>
+
+            <!-- ═══ GIVEAWAY VIEW ═══ -->
+            <div class="auc-view" id="view-giveaway" style="display:none">
+                <h2 class="auc-view__title">🎉 Giveaways</h2>
+
+                <div class="auc-gw-tabs">
+                    <button class="auc-gw-tab auc-gw-tab--active" data-gw-tab="active">En cours</button>
+                    <button class="auc-gw-tab" data-gw-tab="ended">Terminés</button>
+                </div>
+
+                <div id="gw-active-panel">
+                    <div class="auc-gw-grid" id="gw-active-list"></div>
+                    <div id="gw-empty-active" class="auc-empty" style="display:none">Aucun giveaway en cours</div>
+                </div>
+                <div id="gw-ended-panel" style="display:none">
+                    <div class="auc-gw-grid" id="gw-ended-list"></div>
+                    <div id="gw-empty-ended" class="auc-empty" style="display:none">Aucun giveaway terminé</div>
+                </div>
+            </div>
+
+            <!-- ═══ ADMIN VIEW ═══ -->
+            <div class="auc-view" id="view-admin" style="display:none">
+                <h2 class="auc-view__title">Administration</h2>
+
+                <!-- Sub-tabs -->
+                <div class="auc-admin-tabs">
+                    <button class="auc-admin-tab auc-admin-tab--active" data-admin-tab="warnings">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Warnings
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="config">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Anti-abus
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="taxes">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Taxes
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="paladium">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        Paladium
+                        <span class="auc-admin-tab__badge" id="pala-tab-badge" style="display:none"></span>
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="pricing">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Tarifs
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="dedup">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h7v7h-7z" stroke-dasharray="2 2"/></svg>
+                        Images
+                        <span class="auc-admin-tab__badge" id="dedup-tab-badge" style="display:none"></span>
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="forensics">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                        Fraude IA
+                        <span class="auc-admin-tab__badge" id="forensics-tab-badge" style="display:none"></span>
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="ratings">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        Notes vendeurs
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="lookup">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        Recherche
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="rules">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Règlement
+                    </button>
+                    <button class="auc-admin-tab" data-admin-tab="guide">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        Guide
+                    </button>
+                </div>
+
+                <!-- ── Warnings Tab ── -->
+                <div class="auc-admin-panel" id="admin-warnings">
+                    <div class="auc-admin-panel__header">
+                        <h3>Warnings actifs</h3>
+                        <button class="auc-btn auc-btn--outline auc-btn--sm" id="admin-warn-add-btn">+ Warn</button>
+                    </div>
+
+                    <!-- Add warn form (hidden by default) -->
+                    <div class="auc-admin-form" id="admin-warn-form" style="display:none">
+                        <div class="auc-admin-form__row">
+                            <input type="text" id="warn-user-id" placeholder="ID Discord du joueur" class="auc-admin-input">
+                            <input type="number" id="warn-days" value="7" min="1" max="365" class="auc-admin-input auc-admin-input--sm" title="Durée en jours">
+                            <span class="auc-admin-form__label">jours</span>
+                        </div>
+                        <div class="auc-admin-form__row">
+                            <input type="text" id="warn-reason" placeholder="Raison du warn" class="auc-admin-input auc-admin-input--wide">
+                            <button class="auc-btn auc-btn--bid auc-btn--sm" id="admin-warn-submit">Warn</button>
+                            <button class="auc-btn auc-btn--outline auc-btn--sm" id="admin-warn-cancel">Annuler</button>
+                        </div>
+                    </div>
+
+                    <div id="admin-warnings-list"></div>
+                    <div id="admin-warnings-empty" class="auc-empty" style="display:none">Aucun warning actif</div>
+                </div>
+
+                <!-- ── Anti-abuse Config Tab ── -->
+                <div class="auc-admin-panel" id="admin-config" style="display:none">
+                    <h3>Configuration anti-abus</h3>
+                    <div class="auc-admin-config-grid" id="anti-abuse-fields">
+                        <div class="auc-admin-config-field">
+                            <label>Max enchères actives / vendeur</label>
+                            <input type="number" id="cfg-seller-max" min="1" max="50" class="auc-admin-input auc-admin-input--sm">
+                        </div>
+                        <div class="auc-admin-config-field">
+                            <label>Max achat immédiat / acheteur</label>
+                            <input type="number" id="cfg-buyer-max-bn" min="1" max="50" class="auc-admin-input auc-admin-input--sm">
+                        </div>
+                        <div class="auc-admin-config-field">
+                            <label>Fenêtre achat immédiat (heures)</label>
+                            <input type="number" id="cfg-bn-window" min="1" max="720" class="auc-admin-input auc-admin-input--sm">
+                        </div>
+                        <div class="auc-admin-config-field">
+                            <label>Durée vérification (jours)</label>
+                            <input type="number" id="cfg-verif-days" min="1" max="365" class="auc-admin-input auc-admin-input--sm">
+                        </div>
+                        <div class="auc-admin-config-field">
+                            <label>Système activé</label>
+                            <select id="cfg-enabled" class="auc-admin-input auc-admin-input--sm">
+                                <option value="1">Oui</option>
+                                <option value="0">Non</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px">
+                        <button class="auc-btn auc-btn--bid auc-btn--sm" id="admin-config-save">Sauvegarder</button>
+                        <span class="auc-admin-saved" id="config-saved" style="display:none">Sauvegardé !</span>
+                    </div>
+                </div>
+
+                <!-- ── Taxes Tab ── -->
+                <div class="auc-admin-panel" id="admin-taxes" style="display:none">
+
+                    <!-- Tax-free banner -->
+                    <div class="auc-admin-taxfree" id="admin-taxfree" style="display:none">
+                        <span class="auc-admin-taxfree__icon">🎉</span>
+                        <span>Période de détaxe active — fin : <strong id="taxfree-ends"></strong></span>
+                    </div>
+
+                    <div class="auc-admin-panel__header">
+                        <h3>Taux personnalisés</h3>
+                        <button class="auc-btn auc-btn--outline auc-btn--sm" id="admin-tax-add-btn">+ Ajouter</button>
+                    </div>
+
+                    <div class="auc-admin-defaults" id="admin-tax-defaults">
+                        Taux par défaut : <strong>5%</strong> — Plafond : <strong>500 000 $</strong>
+                    </div>
+
+                    <!-- Add/edit tax rate form (hidden) -->
+                    <div class="auc-admin-form" id="admin-tax-form" style="display:none">
+                        <div class="auc-admin-form__row">
+                            <input type="text" id="tax-user-id" placeholder="ID Discord du vendeur" class="auc-admin-input">
+                            <input type="number" id="tax-rate" placeholder="Taux (%)" min="0" max="100" step="0.5" class="auc-admin-input auc-admin-input--sm">
+                            <span class="auc-admin-form__label">%</span>
+                            <input type="number" id="tax-max" placeholder="Plafond $" value="500000" min="0" class="auc-admin-input auc-admin-input--sm">
+                            <span class="auc-admin-form__label">$</span>
+                        </div>
+                        <div class="auc-admin-form__row">
+                            <input type="text" id="tax-reason" placeholder="Raison (optionnel)" class="auc-admin-input auc-admin-input--wide">
+                            <button class="auc-btn auc-btn--bid auc-btn--sm" id="admin-tax-submit">Appliquer</button>
+                            <button class="auc-btn auc-btn--outline auc-btn--sm" id="admin-tax-cancel">Annuler</button>
+                        </div>
+                    </div>
+
+                    <div id="admin-tax-list"></div>
+                    <div id="admin-tax-empty" class="auc-empty" style="display:none">Aucun taux personnalisé</div>
+                </div>
+
+                <!-- ── Paladium Tab ── -->
+                <div class="auc-admin-panel" id="admin-paladium" style="display:none">
+                    <h3>Liaisons Paladium en attente</h3>
+                    <p style="color:var(--auc-txt3);font-size:.82rem;margin-bottom:14px">Validez les demandes de liaison de comptes Paladium. Vérifiez la capture d'écran avant d'approuver.</p>
+                    <div id="pala-pending-list"></div>
+                </div>
+
+                <!-- ── Pricing Tab ── -->
+                <div class="auc-admin-panel" id="admin-pricing" style="display:none">
+                    <h3>Gestion des tarifs</h3>
+                    <p style="color:var(--auc-txt3);font-size:.82rem;margin-bottom:14px">Configurez les prix des publicités Discord/Web et de l'abonnement Premium.</p>
+
+                    <form id="pricing-admin-form" class="auc-pricing-admin-form">
+                        <input type="hidden" id="pf-id">
+                        <div class="auc-admin-form__row" style="flex-wrap:wrap;gap:8px">
+                            <div class="auc-pricing-form__field">
+                                <label>Catégorie</label>
+                                <select id="pf-category" class="auc-admin-input" style="width:130px">
+                                    <option value="discord_ad">Pub Discord</option>
+                                    <option value="web_ad">Pub Web</option>
+                                    <option value="premium">Premium</option>
+                                </select>
+                            </div>
+                            <div class="auc-pricing-form__field">
+                                <label>Slug</label>
+                                <input type="text" id="pf-slug" class="auc-admin-input" style="width:130px" placeholder="premium_1m" required>
+                            </div>
+                            <div class="auc-pricing-form__field">
+                                <label>Nom</label>
+                                <input type="text" id="pf-label" class="auc-admin-input" style="width:180px" placeholder="Premium - 1 mois" required>
+                            </div>
+                            <div class="auc-pricing-form__field">
+                                <label>Prix (EUR)</label>
+                                <input type="number" id="pf-price" class="auc-admin-input auc-admin-input--sm" step="0.01" min="0" required>
+                            </div>
+                            <div class="auc-pricing-form__field">
+                                <label>Durée (j)</label>
+                                <input type="number" id="pf-duration" class="auc-admin-input auc-admin-input--sm" min="0" placeholder="30">
+                            </div>
+                            <div class="auc-pricing-form__field">
+                                <label>Statut</label>
+                                <select id="pf-active" class="auc-admin-input" style="width:90px">
+                                    <option value="1">Actif</option>
+                                    <option value="0">Inactif</option>
+                                </select>
+                            </div>
+                            <div class="auc-pricing-form__field">
+                                <label>Ordre</label>
+                                <input type="number" id="pf-sort" class="auc-admin-input auc-admin-input--sm" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="auc-admin-form__row" style="margin-top:8px">
+                            <div class="auc-pricing-form__field" style="flex:1">
+                                <label>Description</label>
+                                <input type="text" id="pf-description" class="auc-admin-input" style="width:100%" placeholder="Description du tarif...">
+                            </div>
+                        </div>
+                        <div class="auc-admin-form__row" style="margin-top:8px">
+                            <div class="auc-pricing-form__field" style="flex:1">
+                                <label>Metadata (JSON)</label>
+                                <input type="text" id="pf-metadata" class="auc-admin-input" style="width:100%" placeholder='{"tax_rate": 0, "discord_role": true, "site_badge": true}'>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:10px">
+                            <button type="submit" class="auc-btn auc-btn--gold auc-btn--sm" id="pf-submit">Créer</button>
+                            <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" id="pf-cancel">Annuler</button>
+                        </div>
+                    </form>
+
+                    <table class="auc-pricing-table" style="margin-top:16px">
+                        <thead><tr><th>Cat.</th><th>Slug</th><th>Nom</th><th>Prix</th><th>Durée</th><th>Statut</th><th>Actions</th></tr></thead>
+                        <tbody id="pricing-admin-tbody"></tbody>
+                    </table>
+
+                    <div style="border-top:1px solid var(--auc-border2);margin-top:20px;padding-top:16px">
+                        <h3>Annonces actives (zones pub)</h3>
+                        <p style="color:var(--auc-txt3);font-size:.82rem;margin-bottom:14px">Gérez les publicités affichées dans le header et la sidebar du site.</p>
+
+                        <form id="ad-admin-form">
+                            <div class="auc-admin-form__row" style="flex-wrap:wrap;gap:8px">
+                                <input type="hidden" id="ad-id">
+                                <div class="auc-pricing-form__field">
+                                    <label>Zone</label>
+                                    <select id="ad-placement" class="auc-admin-input" style="width:120px">
+                                        <option value="header">Header (728x90)</option>
+                                        <option value="sidebar">Sidebar (240x200)</option>
+                                    </select>
+                                </div>
+                                <div class="auc-pricing-form__field">
+                                    <label>Titre</label>
+                                    <input type="text" id="ad-title" class="auc-admin-input" style="width:150px" placeholder="Mon annonce">
+                                </div>
+                                <div class="auc-pricing-form__field" style="flex:1">
+                                    <label>Image * (upload ou URL)</label>
+                                    <input type="file" id="ad-image-file" accept="image/*" class="auc-admin-input" style="width:100%;padding:4px">
+                                    <input type="url" id="ad-image-url" class="auc-admin-input" style="width:100%;margin-top:4px" placeholder="Ou coller une URL...">
+                                    <img id="ad-image-preview" style="display:none;max-height:50px;margin-top:4px;border-radius:4px">
+                                </div>
+                                <div class="auc-pricing-form__field" style="flex:1">
+                                    <label>URL lien</label>
+                                    <input type="url" id="ad-link-url" class="auc-admin-input" style="width:100%" placeholder="https://...">
+                                </div>
+                            </div>
+                            <div class="auc-admin-form__row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+                                <div class="auc-pricing-form__field">
+                                    <label>Annonceur</label>
+                                    <input type="text" id="ad-advertiser" class="auc-admin-input" style="width:150px" placeholder="Nom">
+                                </div>
+                                <div class="auc-pricing-form__field">
+                                    <label>Expire le</label>
+                                    <input type="datetime-local" id="ad-expires" class="auc-admin-input" style="width:200px">
+                                </div>
+                                <div class="auc-pricing-form__field">
+                                    <label>Statut</label>
+                                    <select id="ad-active" class="auc-admin-input" style="width:90px">
+                                        <option value="1">Actif</option>
+                                        <option value="0">Inactif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;margin-top:10px">
+                                <button type="submit" class="auc-btn auc-btn--gold auc-btn--sm" id="ad-submit">Ajouter</button>
+                                <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" id="ad-cancel">Annuler</button>
+                            </div>
+                        </form>
+
+                        <table class="auc-pricing-table" style="margin-top:12px">
+                            <thead><tr><th>Zone</th><th>Titre</th><th>Annonceur</th><th>Expire</th><th>Clics</th><th>Vues</th><th>Statut</th><th>Actions</th></tr></thead>
+                            <tbody id="ad-admin-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ── Image Dedup Tab ── -->
+                <div class="auc-admin-panel" id="admin-dedup" style="display:none">
+                    <div class="auc-admin-panel__header">
+                        <h3>Analyse d'images</h3>
+                        <button class="auc-btn auc-btn--gold auc-btn--sm" id="dedup-scan-btn">Lancer le scan</button>
+                    </div>
+                    <p style="color:var(--auc-txt3);font-size:.82rem;margin-bottom:14px">
+                        Recherche les images dupliquees, rognees ou re-screenshotees entre encheres differentes.
+                    </p>
+                    <div id="dedup-status" style="display:none;padding:10px;margin-bottom:12px;border-radius:6px;font-size:.85rem"></div>
+                    <div id="dedup-results"></div>
+                    <div id="dedup-empty" class="auc-empty" style="display:none">Aucun doublon detecte</div>
+                </div>
+
+                <!-- ── Forensics Tab (EXIF + ELA + AI detection) ── -->
+                <div class="auc-admin-panel" id="admin-forensics" style="display:none">
+                    <div class="auc-admin-panel__header">
+                        <h3>Détection de fraude (images modifiées / IA)</h3>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <select id="forensics-filter" class="auc-admin-input auc-admin-input--wide" style="max-width:160px">
+                                <option value="FLAGGED" selected>Flaggées</option>
+                                <option value="ALL">Toutes</option>
+                                <option value="OK">OK (review)</option>
+                                <option value="FRAUD">Confirmées fraude</option>
+                            </select>
+                            <button class="auc-btn auc-btn--outline auc-btn--sm" id="forensics-reload-btn">Actualiser</button>
+                            <button class="auc-btn auc-btn--gold auc-btn--sm" id="forensics-backfill-btn">Scanner images existantes</button>
+                        </div>
+                    </div>
+                    <p style="color:var(--auc-txt3);font-size:.82rem;margin-bottom:14px">
+                        Pipeline EXIF + ELA + détecteur IA. Les images avec un score total ≥ 45 sont flaggées pour review.
+                    </p>
+                    <div id="forensics-results"></div>
+                    <div id="forensics-empty" class="auc-empty" style="display:none">Aucune image à review</div>
+                </div>
+
+                <!-- ── Ratings Tab ── -->
+                <div class="auc-admin-panel" id="admin-ratings" style="display:none">
+                    <div class="auc-admin-panel__header">
+                        <h3>Notes vendeurs</h3>
+                        <button class="auc-btn auc-btn--outline auc-btn--sm" id="ratings-reload-btn">Actualiser</button>
+                    </div>
+                    <div id="ratings-stats" style="margin-bottom:16px"></div>
+                    <div id="ratings-results"></div>
+                    <div id="ratings-empty" class="auc-empty" style="display:none">Aucune note pour le moment</div>
+                </div>
+
+                <!-- ── Lookup Tab ── -->
+                <div class="auc-admin-panel" id="admin-lookup" style="display:none">
+                    <div class="auc-admin-panel__header">
+                        <h3>Recherche taxes & images</h3>
+                    </div>
+                    <p style="color:var(--auc-txt3);font-size:.82rem;margin-bottom:14px">
+                        Retrouvez toutes les taxes et images liees a un utilisateur ou une enchere.
+                    </p>
+                    <div class="auc-admin-form" style="display:block">
+                        <div class="auc-admin-form__row">
+                            <input type="text" id="lookup-user-id" placeholder="ID Discord du joueur" class="auc-admin-input auc-admin-input--wide">
+                            <span class="auc-admin-form__label">ou</span>
+                            <input type="text" id="lookup-auction-id" placeholder="ID enchère" class="auc-admin-input auc-admin-input--wide">
+                            <button class="auc-btn auc-btn--bid auc-btn--sm" id="lookup-search-btn">Rechercher</button>
+                        </div>
+                    </div>
+                    <div id="lookup-results" style="display:none">
+                        <!-- Taxes section -->
+                        <div id="lookup-taxes-section" style="display:none;margin-bottom:18px">
+                            <h4 style="font-size:.9rem;color:var(--auc-txt);margin:0 0 8px">Taux de taxe personnalise</h4>
+                            <div id="lookup-taxes-list"></div>
+                        </div>
+                        <!-- Auctions / finalization section -->
+                        <div id="lookup-auctions-section" style="display:none;margin-bottom:18px">
+                            <h4 style="font-size:.9rem;color:var(--auc-txt);margin:0 0 8px">Historique des encheres (taxes)</h4>
+                            <div style="overflow-x:auto">
+                                <table class="auc-pricing-table" id="lookup-auctions-table">
+                                    <thead><tr><th>Enchere</th><th>Titre</th><th>Vendeur</th><th>Acheteur</th><th>Prix final</th><th>Taxe</th><th>Payee</th><th>Date</th></tr></thead>
+                                    <tbody id="lookup-auctions-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Images section -->
+                        <div id="lookup-images-section" style="display:none;margin-bottom:18px">
+                            <h4 style="font-size:.9rem;color:var(--auc-txt);margin:0 0 8px">Images (hashes)</h4>
+                            <div class="auc-lookup-images" id="lookup-images-list"></div>
+                        </div>
+                        <!-- Request images section -->
+                        <div id="lookup-reqimages-section" style="display:none;margin-bottom:18px">
+                            <h4 style="font-size:.9rem;color:var(--auc-txt);margin:0 0 8px">Images de demandes</h4>
+                            <div class="auc-lookup-images" id="lookup-reqimages-list"></div>
+                        </div>
+                        <!-- Chat images section -->
+                        <div id="lookup-chatimages-section" style="display:none;margin-bottom:18px">
+                            <h4 style="font-size:.9rem;color:var(--auc-txt);margin:0 0 8px">Images du chat</h4>
+                            <div class="auc-lookup-images" id="lookup-chatimages-list"></div>
+                        </div>
+                    </div>
+                    <div id="lookup-empty" class="auc-empty" style="display:none">Aucun resultat</div>
+                    <div id="lookup-loading" class="auc-empty" style="display:none">Chargement...</div>
+                </div>
+
+                <!-- ── Règlement (Rules) Tab ── -->
+                <div class="auc-admin-panel" id="admin-rules" style="display:none">
+                    <div class="auc-embed-editor" data-embed-kind="rules">
+                        <!-- Editor column -->
+                        <div class="auc-embed-editor__form">
+                            <div class="auc-admin-panel__header">
+                                <h3>Règlement</h3>
+                                <span class="auc-admin-saved" data-embed-saved style="display:none">Enregistré</span>
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Titre</label>
+                                <input type="text" data-embed-title maxlength="256" class="auc-admin-input auc-admin-input--wide" placeholder="Titre de l'embed">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Couleur</label>
+                                <div class="auc-embed-colorbox">
+                                    <input type="color" data-embed-color value="#5865F2">
+                                    <input type="text" data-embed-color-hex class="auc-admin-input auc-admin-input--sm" maxlength="7" value="#5865F2">
+                                </div>
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Description <span class="auc-embed-counter" data-embed-desc-counter>0 / 4096</span></label>
+                                <div class="auc-embed-toolbar">
+                                    <button type="button" data-md-btn="bold" title="Gras (**)">B</button>
+                                    <button type="button" data-md-btn="italic" title="Italique (*)"><i>I</i></button>
+                                    <button type="button" data-md-btn="underline" title="Souligné (__)"><u>U</u></button>
+                                    <button type="button" data-md-btn="strike" title="Barré (~~)"><s>S</s></button>
+                                    <button type="button" data-md-btn="code" title="Code inline (`)">`</button>
+                                    <button type="button" data-md-btn="codeblock" title="Bloc de code (```)">{}</button>
+                                    <button type="button" data-md-btn="link" title="Lien">🔗</button>
+                                    <button type="button" data-md-btn="ul" title="Liste à puces">•</button>
+                                    <button type="button" data-md-btn="ol" title="Liste numérotée">1.</button>
+                                    <button type="button" data-md-btn="quote" title="Citation">❝</button>
+                                </div>
+                                <textarea data-embed-description rows="10" maxlength="4096" class="auc-admin-input auc-embed-desc" placeholder="Markdown Discord supporté : **gras**, *italique*, `code`, [lien](url), listes..."></textarea>
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>URL image (grande, affichée en bas de l'embed)</label>
+                                <input type="url" data-embed-image class="auc-admin-input auc-admin-input--wide" placeholder="https://...">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>URL miniature (petite, en haut à droite)</label>
+                                <input type="url" data-embed-thumbnail class="auc-admin-input auc-admin-input--wide" placeholder="https://...">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Footer</label>
+                                <input type="text" data-embed-footer maxlength="2048" class="auc-admin-input auc-admin-input--wide" placeholder="Texte du pied de l'embed">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Champs (max 25)</label>
+                                <div data-embed-fields-list></div>
+                                <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" data-embed-field-add>+ Ajouter un champ</button>
+                            </div>
+
+                            <div class="auc-embed-sections-wrap">
+                                <div class="auc-embed-sections-wrap__head">
+                                    <div>
+                                        <h4>📑 Sections (boutons)</h4>
+                                        <p class="auc-embed-sections-hint">Chaque section devient un bouton sous le message Discord. Clic = affiche son contenu. Un bouton « 🏠 Accueil » apparaît automatiquement pour revenir ici.</p>
+                                    </div>
+                                    <span class="auc-embed-counter" data-embed-sections-counter>0 / 20</span>
+                                </div>
+                                <div data-embed-sections-list class="auc-embed-sections-list"></div>
+                                <button type="button" class="auc-btn auc-btn--bid auc-btn--sm auc-embed-sections-add" data-embed-section-add>+ Ajouter une section</button>
+                            </div>
+
+                            <div class="auc-embed-actions">
+                                <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" data-embed-save>Enregistrer le brouillon</button>
+                            </div>
+                        </div>
+
+                        <!-- Preview + send column -->
+                        <div class="auc-embed-editor__side">
+                            <div class="auc-embed-preview-wrap">
+                                <h4 class="auc-embed-preview__label">Aperçu Discord <span class="auc-embed-preview__viewing" data-embed-pv-viewing></span></h4>
+                                <div class="auc-embed-preview-tabs" data-embed-pv-tabs></div>
+                                <div class="auc-embed-preview" data-embed-preview>
+                                    <div class="auc-embed-preview__stripe"></div>
+                                    <div class="auc-embed-preview__body">
+                                        <div class="auc-embed-preview__title" data-embed-pv-title></div>
+                                        <div class="auc-embed-preview__desc" data-embed-pv-desc></div>
+                                        <div class="auc-embed-preview__fields" data-embed-pv-fields></div>
+                                        <img data-embed-pv-image class="auc-embed-preview__image" alt="">
+                                        <img data-embed-pv-thumb class="auc-embed-preview__thumb" alt="">
+                                        <div class="auc-embed-preview__footer" data-embed-pv-footer></div>
+                                    </div>
+                                </div>
+                                <div class="auc-embed-preview-btns" data-embed-pv-buttons></div>
+                            </div>
+
+                            <div class="auc-embed-send">
+                                <h4>Envoi</h4>
+                                <div class="auc-embed-field">
+                                    <label>Canal</label>
+                                    <select data-embed-channel class="auc-admin-input auc-admin-input--wide">
+                                        <option value="">Chargement...</option>
+                                    </select>
+                                </div>
+                                <div class="auc-embed-actions">
+                                    <button type="button" class="auc-btn auc-btn--bid auc-btn--sm" data-embed-send>Envoyer</button>
+                                    <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" data-embed-update style="display:none">Mettre à jour l'existant</button>
+                                </div>
+                                <div class="auc-embed-last" data-embed-last style="display:none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Guide Tab ── -->
+                <div class="auc-admin-panel" id="admin-guide" style="display:none">
+                    <div class="auc-embed-editor" data-embed-kind="guide">
+                        <div class="auc-embed-editor__form">
+                            <div class="auc-admin-panel__header">
+                                <h3>Guide</h3>
+                                <span class="auc-admin-saved" data-embed-saved style="display:none">Enregistré</span>
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Titre</label>
+                                <input type="text" data-embed-title maxlength="256" class="auc-admin-input auc-admin-input--wide" placeholder="Titre de l'embed">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Couleur</label>
+                                <div class="auc-embed-colorbox">
+                                    <input type="color" data-embed-color value="#5865F2">
+                                    <input type="text" data-embed-color-hex class="auc-admin-input auc-admin-input--sm" maxlength="7" value="#5865F2">
+                                </div>
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Description <span class="auc-embed-counter" data-embed-desc-counter>0 / 4096</span></label>
+                                <div class="auc-embed-toolbar">
+                                    <button type="button" data-md-btn="bold" title="Gras (**)">B</button>
+                                    <button type="button" data-md-btn="italic" title="Italique (*)"><i>I</i></button>
+                                    <button type="button" data-md-btn="underline" title="Souligné (__)"><u>U</u></button>
+                                    <button type="button" data-md-btn="strike" title="Barré (~~)"><s>S</s></button>
+                                    <button type="button" data-md-btn="code" title="Code inline (`)">`</button>
+                                    <button type="button" data-md-btn="codeblock" title="Bloc de code (```)">{}</button>
+                                    <button type="button" data-md-btn="link" title="Lien">🔗</button>
+                                    <button type="button" data-md-btn="ul" title="Liste à puces">•</button>
+                                    <button type="button" data-md-btn="ol" title="Liste numérotée">1.</button>
+                                    <button type="button" data-md-btn="quote" title="Citation">❝</button>
+                                </div>
+                                <textarea data-embed-description rows="10" maxlength="4096" class="auc-admin-input auc-embed-desc" placeholder="Markdown Discord supporté..."></textarea>
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>URL image</label>
+                                <input type="url" data-embed-image class="auc-admin-input auc-admin-input--wide" placeholder="https://...">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>URL miniature</label>
+                                <input type="url" data-embed-thumbnail class="auc-admin-input auc-admin-input--wide" placeholder="https://...">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Footer</label>
+                                <input type="text" data-embed-footer maxlength="2048" class="auc-admin-input auc-admin-input--wide" placeholder="Texte du pied de l'embed">
+                            </div>
+
+                            <div class="auc-embed-field">
+                                <label>Champs (max 25)</label>
+                                <div data-embed-fields-list></div>
+                                <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" data-embed-field-add>+ Ajouter un champ</button>
+                            </div>
+
+                            <div class="auc-embed-sections-wrap">
+                                <div class="auc-embed-sections-wrap__head">
+                                    <div>
+                                        <h4>📑 Sections (boutons)</h4>
+                                        <p class="auc-embed-sections-hint">Chaque section devient un bouton sous le message Discord. Clic = affiche son contenu. Un bouton « 🏠 Accueil » apparaît automatiquement pour revenir ici.</p>
+                                    </div>
+                                    <span class="auc-embed-counter" data-embed-sections-counter>0 / 20</span>
+                                </div>
+                                <div data-embed-sections-list class="auc-embed-sections-list"></div>
+                                <button type="button" class="auc-btn auc-btn--bid auc-btn--sm auc-embed-sections-add" data-embed-section-add>+ Ajouter une section</button>
+                            </div>
+
+                            <div class="auc-embed-actions">
+                                <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" data-embed-save>Enregistrer le brouillon</button>
+                            </div>
+                        </div>
+
+                        <div class="auc-embed-editor__side">
+                            <div class="auc-embed-preview-wrap">
+                                <h4 class="auc-embed-preview__label">Aperçu Discord <span class="auc-embed-preview__viewing" data-embed-pv-viewing></span></h4>
+                                <div class="auc-embed-preview-tabs" data-embed-pv-tabs></div>
+                                <div class="auc-embed-preview" data-embed-preview>
+                                    <div class="auc-embed-preview__stripe"></div>
+                                    <div class="auc-embed-preview__body">
+                                        <div class="auc-embed-preview__title" data-embed-pv-title></div>
+                                        <div class="auc-embed-preview__desc" data-embed-pv-desc></div>
+                                        <div class="auc-embed-preview__fields" data-embed-pv-fields></div>
+                                        <img data-embed-pv-image class="auc-embed-preview__image" alt="">
+                                        <img data-embed-pv-thumb class="auc-embed-preview__thumb" alt="">
+                                        <div class="auc-embed-preview__footer" data-embed-pv-footer></div>
+                                    </div>
+                                </div>
+                                <div class="auc-embed-preview-btns" data-embed-pv-buttons></div>
+                            </div>
+
+                            <div class="auc-embed-send">
+                                <h4>Envoi</h4>
+                                <div class="auc-embed-field">
+                                    <label>Canal</label>
+                                    <select data-embed-channel class="auc-admin-input auc-admin-input--wide">
+                                        <option value="">Chargement...</option>
+                                    </select>
+                                </div>
+                                <div class="auc-embed-actions">
+                                    <button type="button" class="auc-btn auc-btn--bid auc-btn--sm" data-embed-send>Envoyer</button>
+                                    <button type="button" class="auc-btn auc-btn--outline auc-btn--sm" data-embed-update style="display:none">Mettre à jour l'existant</button>
+                                </div>
+                                <div class="auc-embed-last" data-embed-last style="display:none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ═══════════════════════ APPROVE MODAL ═══════════════════════ -->
+    <div class="auc-overlay" id="approve-overlay" style="display:none">
+        <div class="auc-modal auc-modal--approve">
+            <div class="auc-modal__head">
+                <div class="auc-modal__head-left">
+                    <h2 class="auc-modal__title">Accepter la demande</h2>
+                </div>
+                <button class="auc-modal__close" id="approve-close-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="approve-form" class="auc-req-form__grid" style="padding:20px">
+                <div class="auc-req-form__field auc-req-form__field--wide">
+                    <label>Catégorie Discord *</label>
+                    <select id="approve-category" class="auc-sidebar__sort-select" required>
+                        <option value="">Chargement des catégories...</option>
+                    </select>
+                </div>
+                <div class="auc-req-form__field">
+                    <label>Titre de l'enchère *</label>
+                    <input type="text" id="approve-title" maxlength="200" required>
+                </div>
+                <div class="auc-req-form__field">
+                    <label>Prix de départ ($) *</label>
+                    <input type="number" id="approve-price" min="1" required>
+                </div>
+                <div class="auc-req-form__field">
+                    <label>Durée (heures) *</label>
+                    <input type="number" id="approve-duration" min="1" required>
+                </div>
+                <div class="auc-req-form__field">
+                    <label>Achat immédiat $ (opt.)</label>
+                    <input type="number" id="approve-buynow" min="0">
+                </div>
+                <input type="hidden" id="approve-request-id">
+                <input type="hidden" id="approve-guild-id">
+                <div class="auc-req-form__field auc-req-form__field--wide auc-req-form__actions">
+                    <button type="submit" class="auc-btn auc-btn--bid" style="background:#22c55e;border-color:#22c55e">Créer l'enchère</button>
+                </div>
+            </form>
+            <div class="auc-req-form__error" id="approve-error" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ DETAIL MODAL ═══════════════════════ -->
+    <div class="auc-overlay" id="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="m-title">
+        <div class="auc-modal" id="modal">
+            <div class="auc-modal__head">
+                <div class="auc-modal__head-left">
+                    <h2 class="auc-modal__title" id="m-title"></h2>
+                    <span class="auc-modal__status" id="m-status"></span>
+                </div>
+                <button class="auc-modal__share" id="modal-share-btn" title="Copier le lien">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+                </button>
+                <button class="auc-modal__fav" id="modal-fav-btn" title="Ajouter aux favoris" style="display:none">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                <button class="auc-modal__close-auction" id="modal-close-auction-btn" title="Clôturer l'enchère" style="display:none">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                </button>
+                <button class="auc-modal__delete" id="modal-delete-btn" title="Supprimer l'enchère" style="display:none">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </button>
+                <button class="auc-modal__close" id="modal-close-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="auc-modal__split">
+                <div class="auc-modal__info">
+                    <!-- Price hero -->
+                    <div class="auc-modal__price-hero">
+                        <span class="auc-modal__price-label">Enchère actuelle</span>
+                        <span class="auc-modal__price-value" id="m-bid">0 $</span>
+                    </div>
+                    <!-- Bid form -->
+                    <div class="auc-modal__bid-form" id="bid-form-section">
+                        <div class="auc-bid-form" id="bid-form">
+                            <div class="auc-bid-form__input-wrap">
+                                <input type="number" class="auc-bid-form__input" id="bid-input" min="0" step="1" placeholder="Montant..." inputmode="numeric">
+                                <span class="auc-bid-form__currency">$</span>
+                            </div>
+                            <button class="auc-btn auc-btn--bid" id="bid-submit-btn">Enchérir</button>
+                        </div>
+                        <div class="auc-quickbid" id="quickbid-row">
+                            <button class="auc-quickbid__btn" data-pct="10">+10%</button>
+                            <button class="auc-quickbid__btn" data-pct="25">+25%</button>
+                            <button class="auc-quickbid__btn" data-pct="50">+50%</button>
+                            <button class="auc-quickbid__btn" data-pct="100">x2</button>
+                        </div>
+                        <div class="auc-bid-form__hint" id="bid-hint"></div>
+                        <div class="auc-bid-form__error" id="bid-error" style="display:none"></div>
+                        <div class="auc-bid-form__success" id="bid-success" style="display:none"></div>
+                    </div>
+                    <!-- Buy Now button -->
+                    <div class="auc-modal__buynow-section" id="buynow-section" style="display:none">
+                        <button class="auc-btn auc-btn--buynow" id="buynow-btn">
+                            <span class="auc-btn--buynow__icon">🛒</span>
+                            <span class="auc-btn--buynow__text">Acheter maintenant</span>
+                            <span class="auc-btn--buynow__price" id="buynow-price"></span>
+                        </button>
+                    </div>
+                    <!-- Auto-bid section -->
+                    <div class="auc-modal__autobid-section" id="autobid-section" style="display:none">
+                        <div class="auc-autobid">
+                            <div class="auc-autobid__header">
+                                <span class="auc-autobid__icon">🤖</span>
+                                <span class="auc-autobid__title">Auto-enchère</span>
+                                <span class="auc-autobid__status" id="autobid-status"></span>
+                            </div>
+                            <div class="auc-autobid__current" id="autobid-current" style="display:none">
+                                <span>Votre maximum :</span>
+                                <strong id="autobid-current-amount"></strong>
+                                <button class="auc-autobid__cancel" id="autobid-cancel-btn" title="Annuler">✕</button>
+                            </div>
+                            <div class="auc-autobid__form" id="autobid-form">
+                                <div class="auc-bid-form__input-wrap">
+                                    <input type="number" class="auc-bid-form__input" id="autobid-input" min="0" step="1" placeholder="Montant maximum..." inputmode="numeric">
+                                    <span class="auc-bid-form__currency">$</span>
+                                </div>
+                                <button class="auc-btn auc-btn--autobid" id="autobid-submit-btn">Configurer</button>
+                            </div>
+                            <div class="auc-autobid__hint" id="autobid-hint">Le système enchérira automatiquement pour vous jusqu'à ce montant</div>
+                            <div class="auc-bid-form__error" id="autobid-error" style="display:none"></div>
+                        </div>
+                    </div>
+                    <div class="auc-modal__login-prompt" id="login-prompt" style="display:none">
+                        <p>Connectez-vous avec Discord pour enchérir</p>
+                        <a href="/login?next=/auctions" class="auc-btn auc-btn--discord">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+                            Connexion Discord
+                        </a>
+                    </div>
+                    <!-- Details grid -->
+                    <div class="auc-modal__details">
+                        <div class="auc-detail-row">
+                            <span class="auc-detail-row__label">Vendeur</span>
+                            <span class="auc-detail-row__value" id="m-seller">—</span>
+                        </div>
+                        <div class="auc-detail-row">
+                            <span class="auc-detail-row__label">Meilleur enchérisseur</span>
+                            <span class="auc-detail-row__value auc-detail-row__value--accent" id="m-bidder">—</span>
+                        </div>
+                        <div class="auc-detail-row">
+                            <span class="auc-detail-row__label">Prix de départ</span>
+                            <span class="auc-detail-row__value" id="m-start">—</span>
+                        </div>
+                        <div class="auc-detail-row" id="m-buynow-row" style="display:none">
+                            <span class="auc-detail-row__label">Achat immédiat</span>
+                            <span class="auc-detail-row__value auc-detail-row__value--gold" id="m-buynow">—</span>
+                        </div>
+                        <div class="auc-detail-row">
+                            <span class="auc-detail-row__label">Participants / Vues</span>
+                            <span class="auc-detail-row__value" id="m-people">—</span>
+                        </div>
+                        <div class="auc-detail-row" id="m-end-date-row" style="display:none">
+                            <span class="auc-detail-row__label">Date de l'enchère</span>
+                            <span class="auc-detail-row__value" id="m-end-date">—</span>
+                        </div>
+                    </div>
+                    <!-- Timer -->
+                    <div class="auc-modal__timer" id="m-timer-section">
+                        <div class="auc-modal__timer-digits" id="m-timer">
+                            <div class="auc-digit"><span class="auc-digit__val" id="m-h">00</span><span class="auc-digit__lbl">H</span></div>
+                            <span class="auc-digit__sep">:</span>
+                            <div class="auc-digit"><span class="auc-digit__val" id="m-m">00</span><span class="auc-digit__lbl">M</span></div>
+                            <span class="auc-digit__sep">:</span>
+                            <div class="auc-digit"><span class="auc-digit__val" id="m-s">00</span><span class="auc-digit__lbl">S</span></div>
+                        </div>
+                        <div class="auc-modal__timer-bar"><div class="auc-modal__timer-fill" id="m-timer-fill"></div></div>
+                    </div>
+                    <!-- Description -->
+                    <div class="auc-modal__desc" id="m-desc"></div>
+                </div>
+                <div class="auc-modal__right-panel">
+                    <!-- Tab switcher: History / Chat -->
+                    <div class="auc-modal__tabs">
+                        <button class="auc-modal__tab auc-modal__tab--active" data-tab="history">
+                            Historique <span class="auc-pill" id="m-bid-count">0</span>
+                        </button>
+                        <button class="auc-modal__tab" data-tab="chat">
+                            💬 Chat <span class="auc-pill auc-pill--chat" id="m-chat-count">0</span>
+                        </button>
+                    </div>
+                    <!-- History panel -->
+                    <div class="auc-modal__tab-content auc-modal__tab-content--active" id="tab-history">
+                        <div class="auc-modal__history-list" id="m-bids"></div>
+                    </div>
+                    <!-- Chat panel -->
+                    <div class="auc-modal__tab-content" id="tab-chat">
+                        <div class="auc-chat" id="m-chat">
+                            <div class="auc-chat__messages" id="chat-messages">
+                                <div class="auc-chat__empty">Aucun message pour le moment</div>
+                            </div>
+                            <div class="auc-chat__image-preview" id="chat-image-preview" style="display:none">
+                                <img id="chat-image-thumb" src="" alt="Preview">
+                                <button class="auc-chat__image-remove" id="chat-image-remove" title="Retirer l'image">✕</button>
+                            </div>
+                            <div class="auc-chat__input-area" id="chat-input-area">
+                                <div class="auc-chat__input-wrap">
+                                    <textarea class="auc-chat__input" id="chat-input" placeholder="Écrivez un message... (Ctrl+V pour coller une image)" rows="1" maxlength="2000"></textarea>
+                                    <button class="auc-chat__send" id="chat-send-btn" title="Envoyer">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+                                    </button>
+                                </div>
+                                <div class="auc-chat__hint">Ctrl+V pour coller une image • Entrée pour envoyer</div>
+                                <div class="auc-chat__login-prompt" id="chat-login-prompt" style="display:none">
+                                    <a href="/login?next=/auctions">Connectez-vous</a> pour participer au chat
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ VERIFY MODAL ═══════════════════════ -->
+    <div class="auc-overlay" id="verify-overlay" style="display:none">
+        <div class="auc-modal auc-modal--verify">
+            <div class="auc-modal__head">
+                <div class="auc-modal__head-left">
+                    <h2 class="auc-modal__title">Vérification requise</h2>
+                </div>
+                <button class="auc-modal__close" id="verify-modal-close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div style="padding:24px;text-align:center">
+                <div style="font-size:48px;margin-bottom:16px">&#x1f6e1;</div>
+                <p style="color:var(--auc-txt2);margin-bottom:20px;line-height:1.6">
+                    Pour enchérir, vous devez d'abord vérifier votre identité.<br>
+                    C'est rapide et ne prend que quelques secondes.
+                </p>
+                <a class="auc-btn auc-btn--bid" id="verify-modal-btn" href="#" target="_blank" rel="noopener" style="display:inline-flex;gap:8px;padding:12px 32px;font-size:1rem">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Vérifier mon identité
+                </a>
+                <p style="color:var(--auc-txt3);font-size:.78rem;margin-top:16px">
+                    Vous serez redirigé vers la page de connexion Discord sécurisée
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ TOASTS ═══════════════════════ -->
+    <div class="auc-toasts" id="toasts"></div>
+
+    <!-- Confirm dialog -->
+    <div class="auc-confirm-overlay" id="confirm-overlay" style="display:none">
+        <div class="auc-confirm">
+            <div class="auc-confirm__icon" id="confirm-icon"></div>
+            <div class="auc-confirm__title" id="confirm-title"></div>
+            <div class="auc-confirm__msg" id="confirm-msg"></div>
+            <div class="auc-confirm__actions">
+                <button class="auc-btn auc-btn--secondary" id="confirm-cancel">Annuler</button>
+                <button class="auc-btn auc-btn--danger" id="confirm-ok">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/auctions_page.js?v=20260319f5"></script>
+    <script>
+    // Service Worker: unregister any old SW to clear stale caches
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations().then(regs=>{
+        regs.forEach(r=>r.unregister().then(()=>console.log('[AUC-SW] unregistered old SW')));
+      });
+      // Clear all SW caches
+      if(window.caches) caches.keys().then(names=>names.forEach(n=>caches.delete(n)));
+      window.addEventListener('load',()=>{
+      // Offline banner
+      window.addEventListener('online',()=>{
+        const b=document.getElementById('offline-banner');if(b)b.style.display='none';
+      });
+      window.addEventListener('offline',()=>{
+        let b=document.getElementById('offline-banner');
+        if(!b){b=document.createElement('div');b.id='offline-banner';b.className='auc-offline-banner';
+          b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg> Hors ligne — affichage en cache';
+          document.body.prepend(b);}
+        b.style.display='flex';
+      });
+    });
+    // PWA install prompt
+    let _aucInstallPrompt=null;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_aucInstallPrompt=e;
+      const btn=document.getElementById('pwa-install');if(btn)btn.style.display='inline-flex';});
+    </script>
+</body>
+</html>
